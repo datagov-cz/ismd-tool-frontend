@@ -1,14 +1,17 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
+import { useDebounceValue } from 'usehooks-ts';
 
 import {
+  getGetOntologyListQueryKey,
   getOntologyList,
   listAllNkdOntologies,
   NkdOntologyListItemDto,
   OntologySummaryDto,
 } from '@/api/generated';
+import { nextPageOffset } from '@/lib/query';
 import {
   DictionaryCardProps,
   getPreferredTranslation,
@@ -17,6 +20,7 @@ import {
 import { OntologyList } from './OntologyList';
 
 const LIMIT = 20;
+const SEARCH_DEBOUNCE_MS = 300;
 
 const ismdToCardItem = (
   item: OntologySummaryDto,
@@ -60,29 +64,32 @@ const nkdToCardItem = (
 
 export const FullListWrapper = () => {
   const [filterQuery, setFilterQuery] = useState('');
+  const [debouncedFilterQuery] = useDebounceValue(
+    filterQuery,
+    SEARCH_DEBOUNCE_MS,
+  );
+  const searchQuery = debouncedFilterQuery.trim();
   const {
     data: ismdData,
     isLoading: isLoadingISMD,
+    isPlaceholderData: isSearchingISMD,
     isFetchingNextPage: isFetchingNextISMD,
     fetchNextPage: fetchNextISMD,
     hasNextPage: hasNextISMD,
   } = useInfiniteQuery({
-    queryKey: ['ontology-list', 'all', filterQuery.trim()],
-    queryFn: ({ pageParam }) =>
-      getOntologyList({
-        q: filterQuery.trim() || undefined,
-        limit: LIMIT,
-        offset: pageParam,
-      }),
+    queryKey: [...getGetOntologyListQueryKey(), 'infinite', 'all', searchQuery],
+    queryFn: ({ pageParam, signal }) =>
+      getOntologyList(
+        { q: searchQuery || undefined, limit: LIMIT, offset: pageParam },
+        undefined,
+        signal,
+      ),
+    placeholderData: keepPreviousData,
     initialPageParam: 0,
-    getNextPageParam: (lastPage) => {
-      const page = lastPage.data;
-      if (!page || page.offset + page.items.length >= page.totalCount) {
-        return undefined;
-      }
-      return page.offset + page.items.length;
-    },
+    getNextPageParam: nextPageOffset,
   });
+  // NKD follows ISMD in the list, so it starts only after the last ISMD page.
+  const showNKD = !isLoadingISMD && !hasNextISMD;
   const {
     data: nkdData,
     isLoading: isLoadingNKD,
@@ -91,6 +98,7 @@ export const FullListWrapper = () => {
     hasNextPage,
   } = useInfiniteQuery({
     queryKey: ['nkd-ontologies', 'full-list'],
+    enabled: showNKD,
     queryFn: ({ pageParam }) =>
       listAllNkdOntologies({ offset: pageParam, limit: LIMIT }),
     initialPageParam: 0,
@@ -110,11 +118,12 @@ export const FullListWrapper = () => {
       ismdData?.pages
         .flatMap((page) => page.data?.items ?? [])
         .map(ismdToCardItem) ?? [];
-    const nkdItems =
-      nkdData?.pages
-        .flatMap((page) => page.data?.ontologies ?? [])
-        .map(nkdToCardItem) ?? [];
-    const normalizedQuery = filterQuery.trim().toLocaleLowerCase('cs');
+    const nkdItems = showNKD
+      ? (nkdData?.pages
+          .flatMap((page) => page.data?.ontologies ?? [])
+          .map(nkdToCardItem) ?? [])
+      : [];
+    const normalizedQuery = searchQuery.toLocaleLowerCase('cs');
 
     return [...ismdItems, ...nkdItems]
       .filter((item): item is DictionaryCardProps => item !== null)
@@ -125,13 +134,14 @@ export const FullListWrapper = () => {
           item.title.toLocaleLowerCase('cs').includes(normalizedQuery) ||
           item.text?.toLocaleLowerCase('cs').includes(normalizedQuery),
       );
-  }, [filterQuery, ismdData, nkdData]);
+  }, [searchQuery, ismdData, nkdData, showNKD]);
 
   return (
     <OntologyList
       items={items}
       isFetching={
         isLoadingISMD ||
+        isSearchingISMD ||
         isFetchingNextISMD ||
         isLoadingNKD ||
         isFetchingNextPage
@@ -139,7 +149,7 @@ export const FullListWrapper = () => {
       hasMore={hasNextISMD || hasNextPage}
       onLoadMore={() => {
         if (hasNextISMD) void fetchNextISMD();
-        if (hasNextPage) void fetchNextPage();
+        else if (hasNextPage) void fetchNextPage();
       }}
       filterQuery={filterQuery}
       onFilterChange={setFilterQuery}

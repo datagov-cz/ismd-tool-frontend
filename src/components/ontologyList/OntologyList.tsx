@@ -21,8 +21,8 @@ type OntologyListProps = {
   isFetching: boolean;
   hasMore?: boolean;
   onLoadMore?: () => void;
-  filterQuery: string;
-  onFilterChange: (_value: string) => void;
+  filterQuery?: string;
+  onFilterChange?: (_value: string) => void;
 };
 
 export const OntologyList = ({
@@ -31,7 +31,7 @@ export const OntologyList = ({
   isFetching,
   hasMore = false,
   onLoadMore,
-  filterQuery,
+  filterQuery = '',
   onFilterChange,
 }: OntologyListProps) => {
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -73,7 +73,7 @@ export const OntologyList = ({
               size="s"
               placeholder={t('SearchOntologies')}
               value={filterQuery}
-              onChange={(e) => onFilterChange(e.currentTarget.value ?? '')}
+              onChange={(e) => onFilterChange?.(e.currentTarget.value ?? '')}
               iconStart={
                 <GovIcon
                   type="components"

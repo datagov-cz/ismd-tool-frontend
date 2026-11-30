@@ -1,12 +1,11 @@
 'use client';
 
-import axios from 'axios';
 import { useTranslations } from 'next-intl';
 
 import { useGetOntologyDetail } from '@/api/generated';
 import { isQueryLoading } from '@/lib/query';
-import { NotFoundState } from '../shared/NotFoundState';
 import { PageLoader } from '../shared/PageLoader';
+import { QueryErrorState } from '../shared/QueryErrorState';
 
 import { DictionaryEditForm } from './DictionaryEditForm';
 
@@ -20,18 +19,16 @@ export const DictionaryEditWrapper = ({ slug }: { slug: string }) => {
     return <PageLoader />;
   }
 
-  if (ontology.error) {
-    if (
-      axios.isAxiosError(ontology.error) &&
-      ontology.error.response?.status === 404
-    ) {
-      return <NotFoundState title={t('NotFound')} backLabel={t('Back')} />;
-    }
-    throw ontology.error;
-  }
-
   if (!ontologyDetail || !ontologyMetadata?.id) {
-    return <NotFoundState title={t('NotFound')} backLabel={t('Back')} />;
+    return (
+      <QueryErrorState
+        error={ontology.error}
+        notFoundTitle={t('NotFound')}
+        backLabel={t('Back')}
+        isRetrying={ontology.isFetching}
+        onRetry={() => void ontology.refetch()}
+      />
+    );
   }
 
   return (

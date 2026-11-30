@@ -48,3 +48,6 @@ export const getBlobErrorMessage = async (
 
   return getErrorMessage(error, t);
 };
+
+export const isNotFoundError = (error: unknown): boolean =>
+  axios.isAxiosError(error) && error.response?.status === 404;

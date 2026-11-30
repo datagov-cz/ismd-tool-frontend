@@ -2,7 +2,12 @@
 
 import { useInfiniteQuery } from '@tanstack/react-query';
 
-import { getOntologyList, OntologySummaryDto } from '@/api/generated';
+import {
+  getGetOntologyListQueryKey,
+  getOntologyList,
+  OntologySummaryDto,
+} from '@/api/generated';
+import { nextPageOffset } from '@/lib/query';
 import { useCurrentUser } from '../contexts/CurrentUserProvider';
 import {
   DictionaryCardProps,
@@ -10,6 +15,8 @@ import {
 } from '../shared/DictionaryCard/DictionaryCard';
 
 import { OntologyList } from './OntologyList';
+
+const LIMIT = 20;
 
 const toCardItem = (item: OntologySummaryDto): DictionaryCardProps | null => {
   if (!item.id || (!item.name && !item.popis)) return null;
@@ -31,18 +38,16 @@ export const ISMDListWrapper = () => {
   const { user } = useCurrentUser();
   const { data, isLoading, isFetchingNextPage, fetchNextPage, hasNextPage } =
     useInfiniteQuery({
-      queryKey: ['ontology-list', 'user', user?.userId],
-      queryFn: ({ pageParam }) =>
-        getOntologyList({ userId: user?.userId, limit: 20, offset: pageParam }),
+      queryKey: [...getGetOntologyListQueryKey(), 'infinite', user?.userId],
+      queryFn: ({ pageParam, signal }) =>
+        getOntologyList(
+          { userId: user?.userId, limit: LIMIT, offset: pageParam },
+          undefined,
+          signal,
+        ),
       initialPageParam: 0,
       enabled: !!user?.userId,
-      getNextPageParam: (lastPage) => {
-        const page = lastPage.data;
-        if (!page || page.offset + page.items.length >= page.totalCount) {
-          return undefined;
-        }
-        return page.offset + page.items.length;
-      },
+      getNextPageParam: nextPageOffset,
     });
 
   const items = (data?.pages.flatMap((page) => page.data?.items ?? []) ?? [])
@@ -56,8 +61,6 @@ export const ISMDListWrapper = () => {
       isFetching={isLoading || isFetchingNextPage}
       hasMore={hasNextPage}
       onLoadMore={() => fetchNextPage()}
-      filterQuery=""
-      onFilterChange={() => undefined}
     />
   );
 };
