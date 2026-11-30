@@ -1,6 +1,5 @@
 'use client';
 
-import axios from 'axios';
 import { useTranslations } from 'next-intl';
 
 import { ConceptDetailModel, useGetOntologyDetail } from '@/api/generated';
@@ -10,8 +9,8 @@ import { ControlPanel } from '@/components/dictionaryDetail/ControlPanel';
 import { OntologyLayout } from '@/components/dictionaryDetail/OntologyLayout';
 import { ValidationSidebox } from '@/components/dictionaryDetail/validation/ValidationSidebox';
 import { getPreferredTranslation } from '@/components/shared/DictionaryCard/DictionaryCard';
-import { NotFoundState } from '@/components/shared/NotFoundState';
 import { PageLoader } from '@/components/shared/PageLoader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { useVisitedOntology } from '@/hooks/useVisitedOnotology';
 import { isQueryLoading } from '@/lib/query';
 
@@ -34,18 +33,16 @@ export const DictionaryContent = ({ slug }: Props) => {
     return <PageLoader />;
   }
 
-  if (ontology.error) {
-    if (
-      axios.isAxiosError(ontology.error) &&
-      ontology.error.response?.status === 404
-    ) {
-      return <NotFoundState title={t('NotFound')} backLabel={t('Back')} />;
-    }
-    throw ontology.error;
-  }
-
   if (!ontologyDetail || !ontologyMetadata) {
-    return <NotFoundState title={t('NotFound')} backLabel={t('Back')} />;
+    return (
+      <QueryErrorState
+        error={ontology.error}
+        notFoundTitle={t('NotFound')}
+        backLabel={t('Back')}
+        isRetrying={ontology.isFetching}
+        onRetry={() => void ontology.refetch()}
+      />
+    );
   }
 
   const getRelatedTerms = (parentTerm: ConceptDetailModel) => {

@@ -517,6 +517,8 @@
   },
   "Errors": {
     "UnknownError": "Neznámý error",
+    "LoadFailed": "Data se nepodařilo načíst",
+    "Retry": "Zkusit znovu",
     "OfnWriteNonconformant": "Změny se nepodařilo uložit. Nahlaste prosím tento problém správci.",
     "NameRequired": "Název je povinný",
     "CSNameRequired": "Název (CS) je povinný"
