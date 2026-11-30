@@ -11,8 +11,8 @@ import { buildRelation } from '@/components/conceptDetail/lib/buildRelation';
 import { OtherOntologyConcepts } from '@/components/conceptDetail/OtherOntologyConcepts';
 import { useCurrentUser } from '@/components/contexts/CurrentUserProvider';
 import { CommentSidebox } from '@/components/dictionaryDetail/CommentSidebox';
-import { NotFoundState } from '@/components/shared/NotFoundState';
 import { PageLoader } from '@/components/shared/PageLoader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { isQueryLoading } from '@/lib/query';
 import { extractOntologyFromUrl } from '@/utils/conceptDetailUtils';
 
@@ -30,7 +30,15 @@ export const ConceptContent = ({ slug }: Props) => {
   }
 
   if (!concept.data) {
-    return <NotFoundState title={t('NotFound')} backLabel={t('Back')} />;
+    return (
+      <QueryErrorState
+        error={concept.error}
+        notFoundTitle={t('NotFound')}
+        backLabel={t('Back')}
+        isRetrying={concept.isFetching}
+        onRetry={() => void concept.refetch()}
+      />
+    );
   }
 
   const conceptDetail = concept.data.data?.conceptDetail;

@@ -11,6 +11,7 @@ import {
   useCreateConcept,
   useGetOntologyDetail,
 } from '@/api/generated';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { SectionTitle } from '@/components/shared/SectionTitle';
 import { useQueryInvalidator } from '@/hooks/useQueryInvalidator';
 import { useSubmitForm } from '@/hooks/useSubmitForm';
@@ -105,9 +106,10 @@ export const normalizeFormData = (
 };
 
 export const ConceptCreateWrapper = ({ ontology }: { ontology: string }) => {
-  const { data } = useGetOntologyDetail(ontology);
+  const { data, error, isFetching, refetch } = useGetOntologyDetail(ontology);
   const { mutate: createConcept, isPending, isPaused } = useCreateConcept();
   const tNav = useTranslations('ConceptDetail.Main.ControlPanel');
+  const tDictionary = useTranslations('DictionaryDetail');
   const t = useTranslations('ConceptCreateWrapper');
   const router = useRouter();
   const submitForm = useSubmitForm();
@@ -156,6 +158,16 @@ export const ConceptCreateWrapper = ({ ontology }: { ontology: string }) => {
           <SectionTitle label={data?.data?.ontologyDetail?.název?.cs} />
         </GovTag>
       </div>
+
+      {error && !graphName && (
+        <QueryErrorState
+          error={error}
+          notFoundTitle={tDictionary('NotFound')}
+          backLabel={tNav('Back')}
+          isRetrying={isFetching}
+          onRetry={() => void refetch()}
+        />
+      )}
 
       {graphName && (
         <ConceptForm

@@ -1,8 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
 
-import { OntologySummaryDto, useGetOntologyList } from '@/api/generated';
+import {
+  getGetOntologyListQueryKey,
+  getOntologyList,
+  OntologySummaryDto,
+} from '@/api/generated';
+import { nextPageOffset } from '@/lib/query';
 import { useCurrentUser } from '../contexts/CurrentUserProvider';
 import {
   DictionaryCardProps,
@@ -10,6 +15,8 @@ import {
 } from '../shared/DictionaryCard/DictionaryCard';
 
 import { OntologyList } from './OntologyList';
+
+const LIMIT = 20;
 
 const toCardItem = (item: OntologySummaryDto): DictionaryCardProps | null => {
   if (!item.id || (!item.name && !item.popis)) return null;
@@ -28,31 +35,32 @@ const toCardItem = (item: OntologySummaryDto): DictionaryCardProps | null => {
 };
 
 export const ISMDListWrapper = () => {
-  const [filterQuery, setFilterQuery] = useState('');
   const { user } = useCurrentUser();
+  const { data, isLoading, isFetchingNextPage, fetchNextPage, hasNextPage } =
+    useInfiniteQuery({
+      queryKey: [...getGetOntologyListQueryKey(), 'infinite', user?.userId],
+      queryFn: ({ pageParam, signal }) =>
+        getOntologyList(
+          { userId: user?.userId, limit: LIMIT, offset: pageParam },
+          undefined,
+          signal,
+        ),
+      initialPageParam: 0,
+      enabled: !!user?.userId,
+      getNextPageParam: nextPageOffset,
+    });
 
-  const { data, isFetching } = useGetOntologyList(
-    { userId: user?.userId },
-    { query: { enabled: !!user?.userId } },
-  );
-
-  const items = (data?.data ?? [])
+  const items = (data?.pages.flatMap((page) => page.data?.items ?? []) ?? [])
     .map(toCardItem)
-    .filter((item): item is DictionaryCardProps => item !== null)
-    .filter(
-      (item) =>
-        !filterQuery ||
-        item.title.toLowerCase().includes(filterQuery.toLowerCase()) ||
-        item.text?.toLowerCase().includes(filterQuery.toLowerCase()),
-    );
+    .filter((item): item is DictionaryCardProps => item !== null);
 
   return (
     <OntologyList
       type="ISMD"
       items={items}
-      isFetching={isFetching}
-      filterQuery={filterQuery}
-      onFilterChange={setFilterQuery}
+      isFetching={isLoading || isFetchingNextPage}
+      hasMore={hasNextPage}
+      onLoadMore={() => fetchNextPage()}
     />
   );
 };
