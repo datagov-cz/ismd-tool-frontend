@@ -73,7 +73,8 @@ export const DownloadDialog = ({
       const url = window.URL.createObjectURL(file);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${ontologyName}.${format}`;
+      const extension = format === 'json-ld' ? 'jsonld' : format;
+      a.download = `${ontologyName}.${extension}`;
       document.body.appendChild(a);
       a.click();
       a.remove();

@@ -17,7 +17,7 @@ type FileControllerProps<TForm extends FieldValues> = {
   translationNamespace?: string;
 };
 
-const DEFAULT_ACCEPTED_FILE_TYPES = '.ttl,.jsonld';
+const DEFAULT_ACCEPTED_FILE_TYPES = '.ttl,.jsonld,.json-ld';
 
 export const FileController = ({
   form,

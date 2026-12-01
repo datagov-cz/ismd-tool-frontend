@@ -13,7 +13,7 @@ export const WelcomeSection = () => {
       <SearchInput className="max-w-150" />
       <div className="flex flex-col gap">
         <Link
-          href="/dictionary/list-all"
+          href="/dictionary/nkd/list"
           className="underline text-sm text-foreground"
         >
           {t('WelcomeSection.BrowseDictionaries')}

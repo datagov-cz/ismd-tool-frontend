@@ -4,6 +4,7 @@ export const createCommentSchema = (t: (_key: string) => string) =>
   z.object({
     comment: z
       .string()
+      .trim()
       .min(1, t('MessageRequired'))
       .max(255, t('MessageTooLong'))
       .optional(),
@@ -21,7 +22,7 @@ export const uploadOntologySchema = (t: (_key: string) => string) =>
         (file) =>
           'name' in file &&
           typeof file.name === 'string' &&
-          /\.(ttl|jsonld)$/i.test(file.name),
+          /\.(ttl|jsonld|json-ld)$/i.test(file.name),
         t('FileUpload.InvalidFileType'),
       ),
   });
