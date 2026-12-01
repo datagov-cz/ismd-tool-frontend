@@ -449,9 +449,9 @@ export interface ValidationResult {
   resultPathUri?: string;
   value?: string;
   nkdResource?: NkdResource;
-  focusNodeName?: string;
   warning?: boolean;
   info?: boolean;
+  focusNodeName?: string;
   error?: boolean;
 }
 
@@ -6146,7 +6146,7 @@ export type CreateConceptsBodyItem =
   | PropertyConceptModel
   | RelationshipConceptModel;
 
-export type Run1Params = {
+export type RunPublicationParams = {
   wait?: boolean;
 };
 
@@ -9263,7 +9263,7 @@ export const useAcceptSuggestions = <
 /**
  * @summary Run a PG↔TDB2 consistency scan on demand (detection-only; no repair).
  */
-export const run = (
+export const runReconciliation = (
   options?: SecondParameter<typeof axiosInstance>,
   signal?: AbortSignal,
 ) => {
@@ -9273,7 +9273,7 @@ export const run = (
   );
 };
 
-export const getRunMutationOptions = <
+export const getRunReconciliationMutationOptions = <
   TError =
     | ApiErrorResponse
     | ApiErrorResponse
@@ -9283,19 +9283,19 @@ export const getRunMutationOptions = <
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof run>>,
+    Awaited<ReturnType<typeof runReconciliation>>,
     TError,
     void,
     TContext
   >;
   request?: SecondParameter<typeof axiosInstance>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof run>>,
+  Awaited<ReturnType<typeof runReconciliation>>,
   TError,
   void,
   TContext
 > => {
-  const mutationKey = ['run'];
+  const mutationKey = ['runReconciliation'];
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       'mutationKey' in options.mutation &&
@@ -9305,18 +9305,20 @@ export const getRunMutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof run>>,
+    Awaited<ReturnType<typeof runReconciliation>>,
     void
   > = () => {
-    return run(requestOptions);
+    return runReconciliation(requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type RunMutationResult = NonNullable<Awaited<ReturnType<typeof run>>>;
+export type RunReconciliationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof runReconciliation>>
+>;
 
-export type RunMutationError =
+export type RunReconciliationMutationError =
   | ApiErrorResponse
   | ApiErrorResponse
   | ApiErrorResponse
@@ -9326,7 +9328,7 @@ export type RunMutationError =
 /**
  * @summary Run a PG↔TDB2 consistency scan on demand (detection-only; no repair).
  */
-export const useRun = <
+export const useRunReconciliation = <
   TError =
     | ApiErrorResponse
     | ApiErrorResponse
@@ -9337,7 +9339,7 @@ export const useRun = <
 >(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof run>>,
+      Awaited<ReturnType<typeof runReconciliation>>,
       TError,
       void,
       TContext
@@ -9346,12 +9348,12 @@ export const useRun = <
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof run>>,
+  Awaited<ReturnType<typeof runReconciliation>>,
   TError,
   void,
   TContext
 > => {
-  const mutationOptions = getRunMutationOptions(options);
+  const mutationOptions = getRunReconciliationMutationOptions(options);
 
   return useMutation(mutationOptions, queryClient);
 };
@@ -9360,8 +9362,8 @@ export const useRun = <
  * Spustí sestavení slovniky.jsonld a diagramy.jsonld na pozadí a vrátí 202 s během ve stavu RUNNING; průběh ukazuje historie. S wait=true čeká na dokončení a vrátí 200. Jen pro administrátory.
  * @summary Publikovat slovníky a diagramy jako otevřená data
  */
-export const run1 = (
-  params?: Run1Params,
+export const runPublication = (
+  params?: RunPublicationParams,
   options?: SecondParameter<typeof axiosInstance>,
   signal?: AbortSignal,
 ) => {
@@ -9371,7 +9373,7 @@ export const run1 = (
   );
 };
 
-export const getRun1MutationOptions = <
+export const getRunPublicationMutationOptions = <
   TError =
     | ApiErrorResponse
     | ApiErrorResponse
@@ -9381,19 +9383,19 @@ export const getRun1MutationOptions = <
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof run1>>,
+    Awaited<ReturnType<typeof runPublication>>,
     TError,
-    { params?: Run1Params },
+    { params?: RunPublicationParams },
     TContext
   >;
   request?: SecondParameter<typeof axiosInstance>;
 }): UseMutationOptions<
-  Awaited<ReturnType<typeof run1>>,
+  Awaited<ReturnType<typeof runPublication>>,
   TError,
-  { params?: Run1Params },
+  { params?: RunPublicationParams },
   TContext
 > => {
-  const mutationKey = ['run1'];
+  const mutationKey = ['runPublication'];
   const { mutation: mutationOptions, request: requestOptions } = options
     ? options.mutation &&
       'mutationKey' in options.mutation &&
@@ -9403,20 +9405,22 @@ export const getRun1MutationOptions = <
     : { mutation: { mutationKey }, request: undefined };
 
   const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof run1>>,
-    { params?: Run1Params }
+    Awaited<ReturnType<typeof runPublication>>,
+    { params?: RunPublicationParams }
   > = (props) => {
     const { params } = props ?? {};
 
-    return run1(params, requestOptions);
+    return runPublication(params, requestOptions);
   };
 
   return { mutationFn, ...mutationOptions };
 };
 
-export type Run1MutationResult = NonNullable<Awaited<ReturnType<typeof run1>>>;
+export type RunPublicationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof runPublication>>
+>;
 
-export type Run1MutationError =
+export type RunPublicationMutationError =
   | ApiErrorResponse
   | ApiErrorResponse
   | ApiErrorResponse
@@ -9426,7 +9430,7 @@ export type Run1MutationError =
 /**
  * @summary Publikovat slovníky a diagramy jako otevřená data
  */
-export const useRun1 = <
+export const useRunPublication = <
   TError =
     | ApiErrorResponse
     | ApiErrorResponse
@@ -9437,21 +9441,21 @@ export const useRun1 = <
 >(
   options?: {
     mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof run1>>,
+      Awaited<ReturnType<typeof runPublication>>,
       TError,
-      { params?: Run1Params },
+      { params?: RunPublicationParams },
       TContext
     >;
     request?: SecondParameter<typeof axiosInstance>;
   },
   queryClient?: QueryClient,
 ): UseMutationResult<
-  Awaited<ReturnType<typeof run1>>,
+  Awaited<ReturnType<typeof runPublication>>,
   TError,
-  { params?: Run1Params },
+  { params?: RunPublicationParams },
   TContext
 > => {
-  const mutationOptions = getRun1MutationOptions(options);
+  const mutationOptions = getRunPublicationMutationOptions(options);
 
   return useMutation(mutationOptions, queryClient);
 };

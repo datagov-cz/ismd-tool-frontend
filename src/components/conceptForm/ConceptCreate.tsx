@@ -100,8 +100,8 @@ export const normalizeFormData = (
     range: formData.range?.iri,
     agendaCode: formData.agendaCode?.iri,
     agendaSystemCode: formData.agendaSystemCode?.iri,
-    codeListIri: codeList?.codeListIri,
-    codeListDataset: codeList?.datasetIri,
+    codeListIri: codeList?.codeListIri ?? '',
+    codeListDataset: codeList?.datasetIri ?? '',
     privacyProvisions: formData.isPublic ? [] : formData.privacyProvisions,
   };
 };

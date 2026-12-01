@@ -9,6 +9,7 @@ interface Props {
   name: string;
   options: { value: string; label: string }[];
   changeMultiple?: string;
+  onValueChange?: (_value: string) => void;
   anchor?: string;
   disabled?: boolean;
 }
@@ -18,6 +19,7 @@ export const Select = ({
   name,
   options,
   changeMultiple,
+  onValueChange,
   anchor,
   disabled,
 }: Props) => {
@@ -48,6 +50,7 @@ export const Select = ({
                   if (changeMultiple) {
                     form.setValue(changeMultiple, val);
                   }
+                  onValueChange?.(val);
                 }}
                 disabled={disabled}
               >
