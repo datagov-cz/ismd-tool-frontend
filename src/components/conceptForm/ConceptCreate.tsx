@@ -13,6 +13,7 @@ import {
 } from '@/api/generated';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { SectionTitle } from '@/components/shared/SectionTitle';
+import { usePageTitle } from '@/hooks/usePageTitle';
 import { useQueryInvalidator } from '@/hooks/useQueryInvalidator';
 import { useSubmitForm } from '@/hooks/useSubmitForm';
 import { draftKeys } from '@/lib/draftKeys';
@@ -106,6 +107,7 @@ export const normalizeFormData = (
 };
 
 export const ConceptCreateWrapper = ({ ontology }: { ontology: string }) => {
+  usePageTitle('Nový pojem');
   const { data, error, isFetching, refetch } = useGetOntologyDetail(ontology);
   const { mutate: createConcept, isPending, isPaused } = useCreateConcept();
   const tNav = useTranslations('ConceptDetail.Main.ControlPanel');
