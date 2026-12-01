@@ -13,6 +13,7 @@ import {
   useEditConcept,
   useGetConceptDetail,
 } from '@/api/generated';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { SectionTitle } from '@/components/shared/SectionTitle';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useQueryInvalidator } from '@/hooks/useQueryInvalidator';
@@ -257,7 +258,8 @@ export function mapDetailToFormValues(
 }
 
 export const ConceptEditWrapper = ({ slug }: { slug: string }) => {
-  const { data, isLoading } = useGetConceptDetail(slug);
+  const { data, isLoading, error, isFetching, refetch } =
+    useGetConceptDetail(slug);
   const { mutate: editConcept, isPending, isPaused } = useEditConcept();
   const tNav = useTranslations('ConceptDetail.Main.ControlPanel');
   const t = useTranslations('ConceptEditWrapper');
@@ -334,6 +336,16 @@ export const ConceptEditWrapper = ({ slug }: { slug: string }) => {
 
       {isLoading && (
         <p className="text-sm text-foreground-muted">{t('Loading')}</p>
+      )}
+
+      {error && !defaultValues && (
+        <QueryErrorState
+          error={error}
+          notFoundTitle={tNav('NotFound')}
+          backLabel={tNav('Back')}
+          isRetrying={isFetching}
+          onRetry={() => void refetch()}
+        />
       )}
 
       {!isLoading && defaultValues && (

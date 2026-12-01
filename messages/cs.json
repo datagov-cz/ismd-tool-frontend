@@ -520,7 +520,11 @@
   },
   "Errors": {
     "UnknownError": "Neznámý error",
+    "LoadFailed": "Data se nepodařilo načíst",
+    "Retry": "Zkusit znovu",
     "OfnWriteNonconformant": "Změny se nepodařilo uložit. Nahlaste prosím tento problém správci.",
+    "ServerBusy": "Služba je právě vytížená. Zkuste to prosím za chvíli znovu.",
+    "OntologyCreationConflict": "Slovník právě zpracovává předchozí změny. Zkuste nahrání zopakovat později.",
     "NameRequired": "Název je povinný",
     "NameTooLong": "Název může mít maximálně 255 znaků",
     "CSNameRequired": "Název (CS) je povinný"

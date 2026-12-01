@@ -12,6 +12,7 @@ import {
   useGetOntologyDetail,
   useRenameDiagram,
 } from '@/api/generated';
+import { useCurrentUser } from '@/components/contexts/CurrentUserProvider';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useQueryInvalidator } from '@/hooks/useQueryInvalidator';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
@@ -39,9 +40,14 @@ export const DictionaryDiagramWrapper = ({
   const encodedSlug = encodeURIComponent(slug);
   const diagram = useGetDiagram(encodedSlug, id);
   const ontology = useGetOntologyDetail(encodedSlug);
+  const { user, isAdmin, isLoading: isCurrentUserLoading } = useCurrentUser();
   const { invalidateDiagram } = useQueryInvalidator();
 
   const { ontologyName, concepts } = useDiagramConcepts(ontology.data);
+  const ontologyOwnerId = ontology.data?.data?.ontologyMetadata?.user?.userId;
+  const canEditDiagram =
+    !isCurrentUserLoading &&
+    (isAdmin || (!!user?.userId && user.userId === ontologyOwnerId));
   const hydratedDiagram = diagram.data?.data;
   usePageTitle('Diagram', hydratedDiagram?.name || ontologyName);
   const foreignConceptIris = useMemo(() => {
@@ -322,6 +328,7 @@ export const DictionaryDiagramWrapper = ({
         removedOverlays={removedOverlays}
         diagramVersion={hydratedDiagram.version}
         hasUnsavedChanges={hasUnsavedChanges}
+        canEditDiagram={canEditDiagram}
         onLayoutSaved={(expected, saved) =>
           dispatch({
             type: 'layoutSaved',
@@ -342,6 +349,7 @@ export const DictionaryDiagramWrapper = ({
             setFocusRequest({ conceptId, requestId: Date.now() })
           }
           pendingEdits={hydratedDiagram.pendingEdits ?? []}
+          canEditDiagram={canEditDiagram}
           pendingEditsOpen={pendingEditsOpen}
           onPendingEditsOpenChange={setPendingEditsOpen}
         />
@@ -350,7 +358,7 @@ export const DictionaryDiagramWrapper = ({
           concepts={concepts}
           nodes={nodes}
           edges={edges}
-          autoLayout={shouldGenerateInitialLayout}
+          autoLayout={canEditDiagram && shouldGenerateInitialLayout}
           dispatch={dispatch}
           ontology={slug}
           ontologyName={ontologyName}
@@ -361,6 +369,7 @@ export const DictionaryDiagramWrapper = ({
           onSelectedConceptIdsChange={setSelectedConceptIds}
           pendingConceptIds={pendingConceptIds}
           pendingEdgeIds={pendingEdgeIds}
+          canEditDiagram={canEditDiagram}
           diagramName={hydratedDiagram.name}
           renamingDiagram={renameDiagram.isPending}
           onRenameDiagram={handleRenameDiagram}

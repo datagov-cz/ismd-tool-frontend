@@ -1,12 +1,14 @@
 import { isServer, QueryClient } from '@tanstack/react-query';
 
 import { registerOfflineMutationDefaults } from '@/lib/offlineMutationDefaults';
+import { shouldRetryQuery } from '@/lib/query';
 
 const makeQueryClient = () => {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
         staleTime: 1000 * 60,
+        retry: shouldRetryQuery,
       },
       mutations: {
         networkMode: 'always',

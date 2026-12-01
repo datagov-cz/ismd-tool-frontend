@@ -9,8 +9,8 @@ import { ControlPanel } from '@/components/dictionaryDetail/ControlPanel';
 import { OntologyLayout } from '@/components/dictionaryDetail/OntologyLayout';
 import { ValidationSidebox } from '@/components/dictionaryDetail/validation/ValidationSidebox';
 import { getPreferredTranslation } from '@/components/shared/DictionaryCard/DictionaryCard';
-import { NotFoundState } from '@/components/shared/NotFoundState';
 import { PageLoader } from '@/components/shared/PageLoader';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useVisitedOntology } from '@/hooks/useVisitedOnotology';
 import { isQueryLoading } from '@/lib/query';
@@ -38,7 +38,15 @@ export const DictionaryContent = ({ slug }: Props) => {
   }
 
   if (!ontologyDetail || !ontologyMetadata) {
-    return <NotFoundState title={t('NotFound')} backLabel={t('Back')} />;
+    return (
+      <QueryErrorState
+        error={ontology.error}
+        notFoundTitle={t('NotFound')}
+        backLabel={t('Back')}
+        isRetrying={ontology.isFetching}
+        onRetry={() => void ontology.refetch()}
+      />
+    );
   }
 
   const getRelatedTerms = (parentTerm: ConceptDetailModel) => {
