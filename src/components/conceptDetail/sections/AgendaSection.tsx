@@ -49,7 +49,9 @@ export const AgendaSection = ({
           </div>
         </Section>
       )}
-      <Section title={t('Sections.IsPpdf')}>{ppdf ? 'Ano' : 'Ne'}</Section>
+      {ppdf !== undefined && ppdf !== null && (
+        <Section title={t('Sections.IsPpdf')}>{ppdf ? 'Ano' : 'Ne'}</Section>
+      )}
     </div>
   );
 };
