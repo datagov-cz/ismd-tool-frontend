@@ -243,7 +243,7 @@ export function mapDetailToFormValues(
     contentType: mapContentType(detail['typ-obsahu-údaje']),
     acquisitionMethod: mapAcquisitionMethod(detail['způsob-získání-údaje']),
     sharingMethod: mapSharingMethods(detail['způsob-sdílení-údaje']),
-    isInPPDF: detail['je-ppdf'] ?? false,
+    isInPPDF: detail['je-ppdf'],
     isPublic: detail.typ?.includes('Veřejný údaj')
       ? true
       : detail.typ?.includes('Neveřejný údaj')

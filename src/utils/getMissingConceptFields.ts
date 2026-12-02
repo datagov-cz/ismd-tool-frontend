@@ -152,7 +152,12 @@ export const FIELD_GROUPS: FieldGroup[] = [
         labelKey: 'Sections.ProvingNonPublicData',
         anchor: '#privacyProvisions',
       },
-      { key: 'je-ppdf', labelKey: 'Sections.IsPpdf', anchor: '#isInPPDF' },
+      {
+        key: 'je-ppdf',
+        labelKey: 'Sections.IsPpdf',
+        anchor: '#isInPPDF',
+        types: ['VLASTNOST', 'VZTAH'],
+      },
     ],
   },
 ];
