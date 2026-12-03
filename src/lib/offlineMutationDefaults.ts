@@ -15,6 +15,7 @@ import {
   offlineMutations,
   OfflineMutationVariables,
 } from '@/lib/offlineMutations';
+import { invalidateRenamedReferences } from '@/lib/query';
 import { getErrorMessage } from '@/utils/getErrorMessage';
 import messages from '../../messages/cs.json';
 
@@ -65,6 +66,7 @@ export const registerOfflineMutationDefaults = (queryClient: QueryClient) => {
           queryClient.invalidateQueries({
             queryKey: getGetOntologyListQueryKey(),
           }),
+          invalidateRenamedReferences(queryClient),
         ]);
       },
       onError: (error) => toast.error(getErrorMessage(error, translateError)),
@@ -102,6 +104,7 @@ export const registerOfflineMutationDefaults = (queryClient: QueryClient) => {
               response.data?.ontologySlug ?? '',
             ),
           }),
+          invalidateRenamedReferences(queryClient),
         ]);
       },
       onError: (error) => toast.error(getErrorMessage(error, translateError)),

@@ -14,7 +14,6 @@ const CreateDictionary = () => {
   const { user, isLoading } = useCurrentUser();
   const t = useTranslations('CreateOntology');
   const router = useRouter();
-
   if (isLoading) {
     return <PageLoader className="flex-1" />;
   }

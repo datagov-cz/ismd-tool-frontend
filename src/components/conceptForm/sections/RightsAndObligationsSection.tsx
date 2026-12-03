@@ -97,10 +97,10 @@ export const RightsAndObligationsSection = () => {
               anchor="privacyProvisions"
             />
           )}
-
-          <CheckBox name="isInPPDF" label={tRegistry('PPDF')} />
         </>
       )}
+
+      <CheckBox name="isInPPDF" label={tRegistry('PPDF')} />
     </FormSection>
   );
 };

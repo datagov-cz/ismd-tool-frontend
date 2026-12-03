@@ -9,12 +9,17 @@ import {
   CodeListDto,
   ConceptDetailModel,
   ConceptDetailModelReferencovanéPojmyResolved,
+  conceptRenameImpact,
   NkodCodelistCheckDto,
   useEditConcept,
   useGetConceptDetail,
 } from '@/api/generated';
+import { RenameImpactDialog } from '@/components/rename/RenameImpactDialog';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { SectionTitle } from '@/components/shared/SectionTitle';
+import { usePageTitle } from '@/hooks/usePageTitle';
 import { useQueryInvalidator } from '@/hooks/useQueryInvalidator';
+import { useRenameConfirm } from '@/hooks/useRenameConfirm';
 import { useSubmitForm } from '@/hooks/useSubmitForm';
 import { draftKeys } from '@/lib/draftKeys';
 
@@ -241,7 +246,7 @@ export function mapDetailToFormValues(
     contentType: mapContentType(detail['typ-obsahu-údaje']),
     acquisitionMethod: mapAcquisitionMethod(detail['způsob-získání-údaje']),
     sharingMethod: mapSharingMethods(detail['způsob-sdílení-údaje']),
-    isInPPDF: detail['je-ppdf'] ?? false,
+    isInPPDF: detail['je-ppdf'],
     isPublic: detail.typ?.includes('Veřejný údaj')
       ? true
       : detail.typ?.includes('Neveřejný údaj')
@@ -256,16 +261,23 @@ export function mapDetailToFormValues(
 }
 
 export const ConceptEditWrapper = ({ slug }: { slug: string }) => {
-  const { data, isLoading } = useGetConceptDetail(slug);
+  const { data, isLoading, error, isFetching, refetch } =
+    useGetConceptDetail(slug);
   const { mutate: editConcept, isPending, isPaused } = useEditConcept();
   const tNav = useTranslations('ConceptDetail.Main.ControlPanel');
   const t = useTranslations('ConceptEditWrapper');
   const router = useRouter();
   const submitForm = useSubmitForm();
   const queryInvalidate = useQueryInvalidator();
+  const { confirmRename, checking, dialog } = useRenameConfirm();
 
   const conceptMetadata = data?.data?.conceptMetadata;
   const conceptDetail = data?.data?.conceptDetail;
+  const conceptName =
+    conceptDetail?.['název']?.cs ??
+    conceptDetail?.['název']?.sk ??
+    conceptDetail?.['název']?.en;
+  usePageTitle('Úprava pojmu', conceptName);
   const graphName = conceptMetadata?.graphName ?? '';
   const storageKey = draftKeys.conceptEdit(slug);
 
@@ -283,12 +295,26 @@ export const ConceptEditWrapper = ({ slug }: { slug: string }) => {
       description: Object.keys(conceptDetail?.['popis'] ?? {}),
     };
 
+    const conceptId = conceptMetadata.id;
+    const data = normalizeFormData(formData, originalLanguageTags);
+    const names = data.nameModel?.name ?? {};
+
+    void confirmRename({
+      names,
+      currentNames: conceptDetail?.['název'] ?? {},
+      check: () =>
+        conceptRenameImpact(conceptId, { nameModel: { name: names } }),
+      save: () => save(conceptId, data),
+    });
+  };
+
+  const save = (
+    conceptId: number,
+    data: ReturnType<typeof normalizeFormData>,
+  ) => {
     submitForm({
       mutate: editConcept,
-      variables: {
-        conceptId: conceptMetadata.id,
-        data: normalizeFormData(formData, originalLanguageTags),
-      },
+      variables: { conceptId, data },
       onSuccess: (response) => {
         const ontologySlug = response.data?.ontologySlug || graphName;
         queryInvalidate.invalidateConcept(
@@ -330,11 +356,21 @@ export const ConceptEditWrapper = ({ slug }: { slug: string }) => {
         <p className="text-sm text-foreground-muted">{t('Loading')}</p>
       )}
 
+      {error && !defaultValues && (
+        <QueryErrorState
+          error={error}
+          notFoundTitle={tNav('NotFound')}
+          backLabel={tNav('Back')}
+          isRetrying={isFetching}
+          onRetry={() => void refetch()}
+        />
+      )}
+
       {!isLoading && defaultValues && (
         <ConceptForm
           ontologyGraphName={graphName}
           onSubmit={handleSubmit}
-          isPending={isPending && !isPaused}
+          isPending={(isPending && !isPaused) || checking}
           defaultValues={defaultValues}
           editing={true}
           storageKey={storageKey}
@@ -342,6 +378,8 @@ export const ConceptEditWrapper = ({ slug }: { slug: string }) => {
           slug={slug}
         />
       )}
+
+      <RenameImpactDialog kind="concept" name={conceptName ?? ''} {...dialog} />
     </div>
   );
 };

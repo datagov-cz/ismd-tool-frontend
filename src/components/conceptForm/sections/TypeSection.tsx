@@ -11,7 +11,7 @@ import { FormSection } from '../components/FormSection';
 import { type ConceptForm } from '../schema/conceptFormSchema';
 
 export const TypesSection = ({ editing }: { editing?: boolean }) => {
-  const { watch } = useFormContext<ConceptForm>();
+  const { watch, setValue } = useFormContext<ConceptForm>();
   const type = watch('conceptType');
   const t = useTranslations('CreateConcept');
 
@@ -50,6 +50,30 @@ export const TypesSection = ({ editing }: { editing?: boolean }) => {
         label={t('ClassCreateFields.Labels.ConceptType')}
         options={CONCEPT_TYPE_OPTIONS}
         changeMultiple="conceptType"
+        onValueChange={(value) => {
+          const options = { shouldDirty: true };
+
+          setValue('codeList', undefined, options);
+
+          if (value !== 'TRIDA') {
+            setValue('type', undefined, options);
+            setValue('broaderConcept', [], options);
+          }
+
+          if (value !== 'VLASTNOST') {
+            setValue('dataType', undefined, options);
+            setValue('superProperty', [], options);
+          }
+
+          if (value !== 'VZTAH') {
+            setValue('range', undefined, options);
+            setValue('superRelation', [], options);
+          }
+
+          if (value === 'TRIDA') {
+            setValue('domain', undefined, options);
+          }
+        }}
         disabled={editing}
       />
       {type === 'TRIDA' && (

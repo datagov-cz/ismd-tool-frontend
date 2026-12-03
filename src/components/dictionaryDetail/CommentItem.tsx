@@ -58,12 +58,12 @@ export const CommentItem = ({
         <div className="flex gap-4 items-center">
           <span className="text-sm text-foreground flex justify-center items-center gap-1.5 font-medium">
             {postedTime &&
-              new Date(postedTime).toLocaleTimeString('CS', {
+              new Date(postedTime).toLocaleTimeString('cs-CZ', {
                 hour: 'numeric',
                 minute: 'numeric',
               })}
             <span className="min-w-0.5 min-h-0.5 w-0.5 h-0.5 bg-foreground rounded-full block" />
-            {postedTime && new Date(postedTime).toLocaleDateString('CS')}
+            {postedTime && new Date(postedTime).toLocaleDateString('cs-CZ')}
             {isOwner && (
               <span className="pl-1.5 border-l border-border-default text-accent leading-3">
                 {t('OwnComment')}

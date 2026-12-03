@@ -11,7 +11,9 @@ import {
   useCreateConcept,
   useGetOntologyDetail,
 } from '@/api/generated';
+import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { SectionTitle } from '@/components/shared/SectionTitle';
+import { usePageTitle } from '@/hooks/usePageTitle';
 import { useQueryInvalidator } from '@/hooks/useQueryInvalidator';
 import { useSubmitForm } from '@/hooks/useSubmitForm';
 import { draftKeys } from '@/lib/draftKeys';
@@ -98,16 +100,18 @@ export const normalizeFormData = (
     range: formData.range?.iri,
     agendaCode: formData.agendaCode?.iri,
     agendaSystemCode: formData.agendaSystemCode?.iri,
-    codeListIri: codeList?.codeListIri,
-    codeListDataset: codeList?.datasetIri,
+    codeListIri: codeList?.codeListIri ?? '',
+    codeListDataset: codeList?.datasetIri ?? '',
     privacyProvisions: formData.isPublic ? [] : formData.privacyProvisions,
   };
 };
 
 export const ConceptCreateWrapper = ({ ontology }: { ontology: string }) => {
-  const { data } = useGetOntologyDetail(ontology);
+  usePageTitle('Nový pojem');
+  const { data, error, isFetching, refetch } = useGetOntologyDetail(ontology);
   const { mutate: createConcept, isPending, isPaused } = useCreateConcept();
   const tNav = useTranslations('ConceptDetail.Main.ControlPanel');
+  const tDictionary = useTranslations('DictionaryDetail');
   const t = useTranslations('ConceptCreateWrapper');
   const router = useRouter();
   const submitForm = useSubmitForm();
@@ -156,6 +160,16 @@ export const ConceptCreateWrapper = ({ ontology }: { ontology: string }) => {
           <SectionTitle label={data?.data?.ontologyDetail?.název?.cs} />
         </GovTag>
       </div>
+
+      {error && !graphName && (
+        <QueryErrorState
+          error={error}
+          notFoundTitle={tDictionary('NotFound')}
+          backLabel={tNav('Back')}
+          isRetrying={isFetching}
+          onRetry={() => void refetch()}
+        />
+      )}
 
       {graphName && (
         <ConceptForm

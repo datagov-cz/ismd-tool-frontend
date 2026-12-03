@@ -34,7 +34,6 @@ const Search = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const q = searchParams.get('q') ?? '';
-
   const rawType = searchParams.get('type');
   const activeType = isApiSearchType(rawType) ? rawType : undefined;
 
