@@ -9,14 +9,17 @@ import {
   CodeListDto,
   ConceptDetailModel,
   ConceptDetailModelReferencovanéPojmyResolved,
+  conceptRenameImpact,
   NkodCodelistCheckDto,
   useEditConcept,
   useGetConceptDetail,
 } from '@/api/generated';
+import { RenameImpactDialog } from '@/components/rename/RenameImpactDialog';
 import { QueryErrorState } from '@/components/shared/QueryErrorState';
 import { SectionTitle } from '@/components/shared/SectionTitle';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useQueryInvalidator } from '@/hooks/useQueryInvalidator';
+import { useRenameConfirm } from '@/hooks/useRenameConfirm';
 import { useSubmitForm } from '@/hooks/useSubmitForm';
 import { draftKeys } from '@/lib/draftKeys';
 
@@ -266,6 +269,7 @@ export const ConceptEditWrapper = ({ slug }: { slug: string }) => {
   const router = useRouter();
   const submitForm = useSubmitForm();
   const queryInvalidate = useQueryInvalidator();
+  const { confirmRename, checking, dialog } = useRenameConfirm();
 
   const conceptMetadata = data?.data?.conceptMetadata;
   const conceptDetail = data?.data?.conceptDetail;
@@ -291,12 +295,26 @@ export const ConceptEditWrapper = ({ slug }: { slug: string }) => {
       description: Object.keys(conceptDetail?.['popis'] ?? {}),
     };
 
+    const conceptId = conceptMetadata.id;
+    const data = normalizeFormData(formData, originalLanguageTags);
+    const names = data.nameModel?.name ?? {};
+
+    void confirmRename({
+      names,
+      currentNames: conceptDetail?.['název'] ?? {},
+      check: () =>
+        conceptRenameImpact(conceptId, { nameModel: { name: names } }),
+      save: () => save(conceptId, data),
+    });
+  };
+
+  const save = (
+    conceptId: number,
+    data: ReturnType<typeof normalizeFormData>,
+  ) => {
     submitForm({
       mutate: editConcept,
-      variables: {
-        conceptId: conceptMetadata.id,
-        data: normalizeFormData(formData, originalLanguageTags),
-      },
+      variables: { conceptId, data },
       onSuccess: (response) => {
         const ontologySlug = response.data?.ontologySlug || graphName;
         queryInvalidate.invalidateConcept(
@@ -352,7 +370,7 @@ export const ConceptEditWrapper = ({ slug }: { slug: string }) => {
         <ConceptForm
           ontologyGraphName={graphName}
           onSubmit={handleSubmit}
-          isPending={isPending && !isPaused}
+          isPending={(isPending && !isPaused) || checking}
           defaultValues={defaultValues}
           editing={true}
           storageKey={storageKey}
@@ -360,6 +378,8 @@ export const ConceptEditWrapper = ({ slug }: { slug: string }) => {
           slug={slug}
         />
       )}
+
+      <RenameImpactDialog kind="concept" name={conceptName ?? ''} {...dialog} />
     </div>
   );
 };

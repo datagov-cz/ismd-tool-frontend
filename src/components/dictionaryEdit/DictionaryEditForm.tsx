@@ -11,9 +11,12 @@ import {
   OntologyDetailMetadataDto,
   OntologyDetailModel,
   useEditOntology,
+  vocabularyRenameImpact,
 } from '@/api/generated';
+import { RenameImpactDialog } from '@/components/rename/RenameImpactDialog';
 import { SectionTitle } from '@/components/shared/SectionTitle';
 import { useFormDraft } from '@/hooks/useFormDraft';
+import { useRenameConfirm } from '@/hooks/useRenameConfirm';
 import { useSubmitForm } from '@/hooks/useSubmitForm';
 import { draftKeys } from '@/lib/draftKeys';
 import { OntologyEditModel, ontologyEditModelSchema } from '@/lib/formSchemas';
@@ -103,6 +106,7 @@ export const DictionaryEditForm = ({
   );
 
   const { mutate: editOntology, isPending, isPaused } = useEditOntology();
+  const { confirmRename, checking, dialog } = useRenameConfirm();
 
   const onSubmit = (data: OntologyEditModel) => {
     const name = toLanguageMap(data.nameModel, emptyLangs) as NameModelName;
@@ -111,17 +115,25 @@ export const DictionaryEditForm = ({
       emptyLangs,
     ) as DescriptionModelDescription;
 
-    submitForm({
-      mutate: editOntology,
-      variables: {
-        data: {
-          nameModel: { name },
-          descriptionModel: { description },
+    const save = () =>
+      submitForm({
+        mutate: editOntology,
+        variables: {
+          data: {
+            nameModel: { name },
+            descriptionModel: { description },
+          },
+          ontologyId: ontologyID,
         },
-        ontologyId: ontologyID,
-      },
-      onSuccess: (res) => router.push(`/dictionary/${res.data?.slug}`),
-      draftKey: storageKey,
+        onSuccess: (res) => router.push(`/dictionary/${res.data?.slug}`),
+        draftKey: storageKey,
+      });
+
+    void confirmRename({
+      names: name,
+      currentNames: detail.název ?? {},
+      check: () => vocabularyRenameImpact(ontologyID, { nameModel: { name } }),
+      save,
     });
   };
 
@@ -191,11 +203,18 @@ export const DictionaryEditForm = ({
                 </FormSection>
 
                 <FormToolbar<OntologyEditModel>
-                  isPending={isPending && !isPaused}
+                  isPending={(isPending && !isPaused) || checking}
                   onCancel={handleCancel}
                 />
               </form>
             </FormProvider>
+            <RenameImpactDialog
+              kind="vocabulary"
+              name={
+                detail.název?.cs || detail.název?.en || detail.název?.sk || ''
+              }
+              {...dialog}
+            />
           </div>
           <div className="absolute hidden lg:block left-full top-0 h-full w-full xl:w-[calc(100vw-100%-12rem)] pl-6">
             {open && (

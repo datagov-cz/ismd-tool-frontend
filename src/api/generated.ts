@@ -425,10 +425,10 @@ export interface NkdResource {
 }
 
 export interface ValidationReport {
-  results?: ValidationResult[];
-  ontologyIri?: string;
   id?: number;
   timestamp?: string;
+  results?: ValidationResult[];
+  ontologyIri?: string;
 }
 
 export type ValidationResultSeverity =
@@ -449,10 +449,124 @@ export interface ValidationResult {
   resultPathUri?: string;
   value?: string;
   nkdResource?: NkdResource;
-  warning?: boolean;
+  error?: boolean;
   info?: boolean;
   focusNodeName?: string;
-  error?: boolean;
+  warning?: boolean;
+}
+
+export type NameModelName = { [key: string]: string };
+
+export interface NameModel {
+  name?: NameModelName;
+}
+
+export interface RenameImpactRequest {
+  nameModel: NameModel;
+}
+
+export type ApiResponseDtoRenameImpactDtoErrorCode =
+  (typeof ApiResponseDtoRenameImpactDtoErrorCode)[keyof typeof ApiResponseDtoRenameImpactDtoErrorCode];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const ApiResponseDtoRenameImpactDtoErrorCode = {
+  MALFORMED_REQUEST: 'MALFORMED_REQUEST',
+  MISSING_PARAMETER: 'MISSING_PARAMETER',
+  INVALID_PARAMETER: 'INVALID_PARAMETER',
+  REQUEST_VALIDATION_FAILED: 'REQUEST_VALIDATION_FAILED',
+  INVALID_ARGUMENT: 'INVALID_ARGUMENT',
+  DATA_INTEGRITY_VIOLATION: 'DATA_INTEGRITY_VIOLATION',
+  METHOD_NOT_ALLOWED: 'METHOD_NOT_ALLOWED',
+  UNSUPPORTED_MEDIA_TYPE: 'UNSUPPORTED_MEDIA_TYPE',
+  ENDPOINT_NOT_FOUND: 'ENDPOINT_NOT_FOUND',
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  ACCESS_DENIED: 'ACCESS_DENIED',
+  RESOURCE_NOT_FOUND: 'RESOURCE_NOT_FOUND',
+  INTERNAL_ERROR: 'INTERNAL_ERROR',
+  IO_ERROR: 'IO_ERROR',
+  ONTOLOGY_NOT_FOUND: 'ONTOLOGY_NOT_FOUND',
+  ONTOLOGY_ALREADY_EXISTS: 'ONTOLOGY_ALREADY_EXISTS',
+  ONTOLOGY_CREATION_CONFLICT: 'ONTOLOGY_CREATION_CONFLICT',
+  ONTOLOGY_VALIDATION_FAILED: 'ONTOLOGY_VALIDATION_FAILED',
+  ONTOLOGY_PROCESSING_FAILED: 'ONTOLOGY_PROCESSING_FAILED',
+  ONTOLOGY_STORAGE_FAILED: 'ONTOLOGY_STORAGE_FAILED',
+  ONTOLOGY_ANALYSIS_FAILED: 'ONTOLOGY_ANALYSIS_FAILED',
+  ONTOLOGY_DOWNLOAD_BLOCKED_BY_VALIDATION:
+    'ONTOLOGY_DOWNLOAD_BLOCKED_BY_VALIDATION',
+  EXPORT_FAILED: 'EXPORT_FAILED',
+  ONTOLOGY_DOWNLOAD_BLOCKED_BY_OFN: 'ONTOLOGY_DOWNLOAD_BLOCKED_BY_OFN',
+  OFN_WRITE_NONCONFORMANT: 'OFN_WRITE_NONCONFORMANT',
+  UPLOAD_FAILED: 'UPLOAD_FAILED',
+  UPLOAD_FILE_EMPTY: 'UPLOAD_FILE_EMPTY',
+  UPLOAD_FILE_TOO_LARGE: 'UPLOAD_FILE_TOO_LARGE',
+  UPLOAD_RDF_FORMAT_UNSUPPORTED: 'UPLOAD_RDF_FORMAT_UNSUPPORTED',
+  UPLOAD_RDF_PARSE_FAILED: 'UPLOAD_RDF_PARSE_FAILED',
+  UPLOAD_RDF_PARSE_TIMEOUT: 'UPLOAD_RDF_PARSE_TIMEOUT',
+  UPLOAD_DATA_EMPTY: 'UPLOAD_DATA_EMPTY',
+  UPLOAD_ONTOLOGY_IRI_MISSING: 'UPLOAD_ONTOLOGY_IRI_MISSING',
+  UPLOAD_IRI_TRAILING_SLASH_COLLISION: 'UPLOAD_IRI_TRAILING_SLASH_COLLISION',
+  UPLOAD_IN_PROGRESS: 'UPLOAD_IN_PROGRESS',
+  UPLOAD_OFN_NONCONFORMANT: 'UPLOAD_OFN_NONCONFORMANT',
+  UPLOAD_CONCEPT_TYPE_CONFLICT: 'UPLOAD_CONCEPT_TYPE_CONFLICT',
+  UPLOAD_RDF_STORE_FAILED: 'UPLOAD_RDF_STORE_FAILED',
+  UPLOAD_METADATA_SAVE_FAILED: 'UPLOAD_METADATA_SAVE_FAILED',
+  MISSING_INSCHEME_DECISION_REQUIRED: 'MISSING_INSCHEME_DECISION_REQUIRED',
+  CONCEPT_NOT_FOUND: 'CONCEPT_NOT_FOUND',
+  CONCEPT_VALIDATION_FAILED: 'CONCEPT_VALIDATION_FAILED',
+  CONCEPT_STORAGE_FAILED: 'CONCEPT_STORAGE_FAILED',
+  COMMENT_NOT_FOUND: 'COMMENT_NOT_FOUND',
+  COMMENT_INVALID: 'COMMENT_INVALID',
+  VALIDATION_FAILED: 'VALIDATION_FAILED',
+  VALIDATION_REPORT_FAILED: 'VALIDATION_REPORT_FAILED',
+  VALIDATION_SERVICE_UNAVAILABLE: 'VALIDATION_SERVICE_UNAVAILABLE',
+  DIAGRAM_VERSION_CONFLICT: 'DIAGRAM_VERSION_CONFLICT',
+  DIAGRAM_NAME_CONFLICT: 'DIAGRAM_NAME_CONFLICT',
+  DIAGRAM_EDIT_CONFLICT: 'DIAGRAM_EDIT_CONFLICT',
+  DIAGRAM_CONFLICT_RESOLUTION_INVALID: 'DIAGRAM_CONFLICT_RESOLUTION_INVALID',
+  DIAGRAM_SAVED_READBACK_FAILED: 'DIAGRAM_SAVED_READBACK_FAILED',
+  DIAGRAM_CONTENT_UNAVAILABLE: 'DIAGRAM_CONTENT_UNAVAILABLE',
+  RDF_STORE_ERROR: 'RDF_STORE_ERROR',
+  RDF_DATA_MISSING: 'RDF_DATA_MISSING',
+  NKD_RESOURCE_NOT_FOUND: 'NKD_RESOURCE_NOT_FOUND',
+  NKD_UNAVAILABLE: 'NKD_UNAVAILABLE',
+  SPARQL_ENDPOINT_UNAVAILABLE: 'SPARQL_ENDPOINT_UNAVAILABLE',
+  EXTERNAL_SERVICE_UNAVAILABLE: 'EXTERNAL_SERVICE_UNAVAILABLE',
+  SERVER_BUSY: 'SERVER_BUSY',
+  EXTERNAL_SERVICE_REJECTED: 'EXTERNAL_SERVICE_REJECTED',
+  EXTERNAL_SERVICE_INVALID_RESPONSE: 'EXTERNAL_SERVICE_INVALID_RESPONSE',
+  OUTBOX_ROW_NOT_RETRYABLE: 'OUTBOX_ROW_NOT_RETRYABLE',
+  RECONCILIATION_IN_PROGRESS: 'RECONCILIATION_IN_PROGRESS',
+  PUBLICATION_IN_PROGRESS: 'PUBLICATION_IN_PROGRESS',
+  PUBLICATION_FAILED: 'PUBLICATION_FAILED',
+  PUBLICATION_FILE_PRUNED: 'PUBLICATION_FILE_PRUNED',
+} as const;
+
+export interface ApiResponseDtoRenameImpactDto {
+  data?: RenameImpactDto;
+  message?: string;
+  success?: boolean;
+  errorCode?: ApiResponseDtoRenameImpactDtoErrorCode;
+  warnings?: ApiWarningDto[];
+}
+
+export interface ReferencingVocabularyDto {
+  ontologyId?: number;
+  slug?: string;
+  graphName: string;
+  name?: string;
+  references: number;
+}
+
+export interface RenameImpactDto {
+  renamed: boolean;
+  oldIri: string;
+  newIri: string;
+  /** Pojmy, které se přesunou se slovníkem; 0 u pojmu */
+  movedConcepts: number;
+  ismd: ReferencingVocabularyDto[];
+  nkdReferences: number;
+  /** false: NKD neodpověděl, odkazy z NKD nejsou ověřené */
+  nkdAnswered: boolean;
 }
 
 export type ApiResponseDtoOntologyUploadResultDtoErrorCode =
@@ -592,12 +706,6 @@ export type DescriptionModelDescription = { [key: string]: string };
 
 export interface DescriptionModel {
   description?: DescriptionModelDescription;
-}
-
-export type NameModelName = { [key: string]: string };
-
-export interface NameModel {
-  name?: NameModelName;
 }
 
 export interface OntologyCreateModel {
@@ -3666,6 +3774,140 @@ export interface ValidationReportDto {
   id?: number;
 }
 
+export type ApiResponseDtoListRenamedReferenceDtoErrorCode =
+  (typeof ApiResponseDtoListRenamedReferenceDtoErrorCode)[keyof typeof ApiResponseDtoListRenamedReferenceDtoErrorCode];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const ApiResponseDtoListRenamedReferenceDtoErrorCode = {
+  MALFORMED_REQUEST: 'MALFORMED_REQUEST',
+  MISSING_PARAMETER: 'MISSING_PARAMETER',
+  INVALID_PARAMETER: 'INVALID_PARAMETER',
+  REQUEST_VALIDATION_FAILED: 'REQUEST_VALIDATION_FAILED',
+  INVALID_ARGUMENT: 'INVALID_ARGUMENT',
+  DATA_INTEGRITY_VIOLATION: 'DATA_INTEGRITY_VIOLATION',
+  METHOD_NOT_ALLOWED: 'METHOD_NOT_ALLOWED',
+  UNSUPPORTED_MEDIA_TYPE: 'UNSUPPORTED_MEDIA_TYPE',
+  ENDPOINT_NOT_FOUND: 'ENDPOINT_NOT_FOUND',
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  ACCESS_DENIED: 'ACCESS_DENIED',
+  RESOURCE_NOT_FOUND: 'RESOURCE_NOT_FOUND',
+  INTERNAL_ERROR: 'INTERNAL_ERROR',
+  IO_ERROR: 'IO_ERROR',
+  ONTOLOGY_NOT_FOUND: 'ONTOLOGY_NOT_FOUND',
+  ONTOLOGY_ALREADY_EXISTS: 'ONTOLOGY_ALREADY_EXISTS',
+  ONTOLOGY_CREATION_CONFLICT: 'ONTOLOGY_CREATION_CONFLICT',
+  ONTOLOGY_VALIDATION_FAILED: 'ONTOLOGY_VALIDATION_FAILED',
+  ONTOLOGY_PROCESSING_FAILED: 'ONTOLOGY_PROCESSING_FAILED',
+  ONTOLOGY_STORAGE_FAILED: 'ONTOLOGY_STORAGE_FAILED',
+  ONTOLOGY_ANALYSIS_FAILED: 'ONTOLOGY_ANALYSIS_FAILED',
+  ONTOLOGY_DOWNLOAD_BLOCKED_BY_VALIDATION:
+    'ONTOLOGY_DOWNLOAD_BLOCKED_BY_VALIDATION',
+  EXPORT_FAILED: 'EXPORT_FAILED',
+  ONTOLOGY_DOWNLOAD_BLOCKED_BY_OFN: 'ONTOLOGY_DOWNLOAD_BLOCKED_BY_OFN',
+  OFN_WRITE_NONCONFORMANT: 'OFN_WRITE_NONCONFORMANT',
+  UPLOAD_FAILED: 'UPLOAD_FAILED',
+  UPLOAD_FILE_EMPTY: 'UPLOAD_FILE_EMPTY',
+  UPLOAD_FILE_TOO_LARGE: 'UPLOAD_FILE_TOO_LARGE',
+  UPLOAD_RDF_FORMAT_UNSUPPORTED: 'UPLOAD_RDF_FORMAT_UNSUPPORTED',
+  UPLOAD_RDF_PARSE_FAILED: 'UPLOAD_RDF_PARSE_FAILED',
+  UPLOAD_RDF_PARSE_TIMEOUT: 'UPLOAD_RDF_PARSE_TIMEOUT',
+  UPLOAD_DATA_EMPTY: 'UPLOAD_DATA_EMPTY',
+  UPLOAD_ONTOLOGY_IRI_MISSING: 'UPLOAD_ONTOLOGY_IRI_MISSING',
+  UPLOAD_IRI_TRAILING_SLASH_COLLISION: 'UPLOAD_IRI_TRAILING_SLASH_COLLISION',
+  UPLOAD_IN_PROGRESS: 'UPLOAD_IN_PROGRESS',
+  UPLOAD_OFN_NONCONFORMANT: 'UPLOAD_OFN_NONCONFORMANT',
+  UPLOAD_CONCEPT_TYPE_CONFLICT: 'UPLOAD_CONCEPT_TYPE_CONFLICT',
+  UPLOAD_RDF_STORE_FAILED: 'UPLOAD_RDF_STORE_FAILED',
+  UPLOAD_METADATA_SAVE_FAILED: 'UPLOAD_METADATA_SAVE_FAILED',
+  MISSING_INSCHEME_DECISION_REQUIRED: 'MISSING_INSCHEME_DECISION_REQUIRED',
+  CONCEPT_NOT_FOUND: 'CONCEPT_NOT_FOUND',
+  CONCEPT_VALIDATION_FAILED: 'CONCEPT_VALIDATION_FAILED',
+  CONCEPT_STORAGE_FAILED: 'CONCEPT_STORAGE_FAILED',
+  COMMENT_NOT_FOUND: 'COMMENT_NOT_FOUND',
+  COMMENT_INVALID: 'COMMENT_INVALID',
+  VALIDATION_FAILED: 'VALIDATION_FAILED',
+  VALIDATION_REPORT_FAILED: 'VALIDATION_REPORT_FAILED',
+  VALIDATION_SERVICE_UNAVAILABLE: 'VALIDATION_SERVICE_UNAVAILABLE',
+  DIAGRAM_VERSION_CONFLICT: 'DIAGRAM_VERSION_CONFLICT',
+  DIAGRAM_NAME_CONFLICT: 'DIAGRAM_NAME_CONFLICT',
+  DIAGRAM_EDIT_CONFLICT: 'DIAGRAM_EDIT_CONFLICT',
+  DIAGRAM_CONFLICT_RESOLUTION_INVALID: 'DIAGRAM_CONFLICT_RESOLUTION_INVALID',
+  DIAGRAM_SAVED_READBACK_FAILED: 'DIAGRAM_SAVED_READBACK_FAILED',
+  DIAGRAM_CONTENT_UNAVAILABLE: 'DIAGRAM_CONTENT_UNAVAILABLE',
+  RDF_STORE_ERROR: 'RDF_STORE_ERROR',
+  RDF_DATA_MISSING: 'RDF_DATA_MISSING',
+  NKD_RESOURCE_NOT_FOUND: 'NKD_RESOURCE_NOT_FOUND',
+  NKD_UNAVAILABLE: 'NKD_UNAVAILABLE',
+  SPARQL_ENDPOINT_UNAVAILABLE: 'SPARQL_ENDPOINT_UNAVAILABLE',
+  EXTERNAL_SERVICE_UNAVAILABLE: 'EXTERNAL_SERVICE_UNAVAILABLE',
+  SERVER_BUSY: 'SERVER_BUSY',
+  EXTERNAL_SERVICE_REJECTED: 'EXTERNAL_SERVICE_REJECTED',
+  EXTERNAL_SERVICE_INVALID_RESPONSE: 'EXTERNAL_SERVICE_INVALID_RESPONSE',
+  OUTBOX_ROW_NOT_RETRYABLE: 'OUTBOX_ROW_NOT_RETRYABLE',
+  RECONCILIATION_IN_PROGRESS: 'RECONCILIATION_IN_PROGRESS',
+  PUBLICATION_IN_PROGRESS: 'PUBLICATION_IN_PROGRESS',
+  PUBLICATION_FAILED: 'PUBLICATION_FAILED',
+  PUBLICATION_FILE_PRUNED: 'PUBLICATION_FILE_PRUNED',
+} as const;
+
+export interface ApiResponseDtoListRenamedReferenceDto {
+  data?: RenamedReferenceDto[];
+  message?: string;
+  success?: boolean;
+  errorCode?: ApiResponseDtoListRenamedReferenceDtoErrorCode;
+  warnings?: ApiWarningDto[];
+}
+
+export type RenamedReferenceDtoStatus =
+  (typeof RenamedReferenceDtoStatus)[keyof typeof RenamedReferenceDtoStatus];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const RenamedReferenceDtoStatus = {
+  RENAMED: 'RENAMED',
+  RENAMED_THEN_DELETED: 'RENAMED_THEN_DELETED',
+} as const;
+
+export type RenamedReferenceDtoEntityType =
+  (typeof RenamedReferenceDtoEntityType)[keyof typeof RenamedReferenceDtoEntityType];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const RenamedReferenceDtoEntityType = {
+  VOCABULARY: 'VOCABULARY',
+  CONCEPT: 'CONCEPT',
+} as const;
+
+export type RenamedReferenceDtoCause =
+  (typeof RenamedReferenceDtoCause)[keyof typeof RenamedReferenceDtoCause];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const RenamedReferenceDtoCause = {
+  CONCEPT_RENAME: 'CONCEPT_RENAME',
+  VOCABULARY_RENAME: 'VOCABULARY_RENAME',
+} as const;
+
+export interface RenamedReferenceDto {
+  /** Pojem slovníku, který odkaz drží; null, když jej nelze určit */
+  referrerIri?: string;
+  referrerName?: string;
+  /** Vlastnost, která odkaz nese */
+  property: string;
+  oldIri: string;
+  oldName?: string;
+  currentIri: string;
+  currentName?: string;
+  /** Slovník, ve kterém je pojem nyní; null po smazání */
+  vocabularyIri?: string;
+  vocabularyName?: string;
+  status: RenamedReferenceDtoStatus;
+  entityType: RenamedReferenceDtoEntityType;
+  cause: RenamedReferenceDtoCause;
+  renamedAt: string;
+  /** Při přejmenování slovníku: jeho název před ním */
+  oldVocabularyName?: string;
+  /** Při přejmenování slovníku: jeho název po něm */
+  newVocabularyName?: string;
+}
+
 export type ApiResponseDtoGetOntologyDtoErrorCode =
   (typeof ApiResponseDtoGetOntologyDtoErrorCode)[keyof typeof ApiResponseDtoGetOntologyDtoErrorCode];
 
@@ -6694,6 +6936,118 @@ export const useValidateOntology = <
 };
 
 /**
+ * Pro navržený název vrátí původní a nové IRI slovníku, počet pojmů, které se s ním přesunou, a počet pojmů z jiných slovníků a z NKD, které na slovník nebo jeho pojmy odkazují. Nic neukládá. Vyžaduje oprávnění upravit slovník.
+ * @summary Dopad přejmenování slovníku
+ */
+export const vocabularyRenameImpact = (
+  ontologyId: number,
+  renameImpactRequest: RenameImpactRequest,
+  options?: SecondParameter<typeof axiosInstance>,
+  signal?: AbortSignal,
+) => {
+  return axiosInstance<ApiResponseDtoRenameImpactDto>(
+    {
+      url: `/api/ontology/${ontologyId}/rename-impact`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: renameImpactRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getVocabularyRenameImpactMutationOptions = <
+  TError =
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof vocabularyRenameImpact>>,
+    TError,
+    { ontologyId: number; data: RenameImpactRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof axiosInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof vocabularyRenameImpact>>,
+  TError,
+  { ontologyId: number; data: RenameImpactRequest },
+  TContext
+> => {
+  const mutationKey = ['vocabularyRenameImpact'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof vocabularyRenameImpact>>,
+    { ontologyId: number; data: RenameImpactRequest }
+  > = (props) => {
+    const { ontologyId, data } = props ?? {};
+
+    return vocabularyRenameImpact(ontologyId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type VocabularyRenameImpactMutationResult = NonNullable<
+  Awaited<ReturnType<typeof vocabularyRenameImpact>>
+>;
+export type VocabularyRenameImpactMutationBody = RenameImpactRequest;
+export type VocabularyRenameImpactMutationError =
+  | ApiErrorResponse
+  | ApiErrorResponse
+  | ApiErrorResponse
+  | ApiErrorResponse
+  | ApiErrorResponse
+  | ApiErrorResponse;
+
+/**
+ * @summary Dopad přejmenování slovníku
+ */
+export const useVocabularyRenameImpact = <
+  TError =
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof vocabularyRenameImpact>>,
+      TError,
+      { ontologyId: number; data: RenameImpactRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof axiosInstance>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof vocabularyRenameImpact>>,
+  TError,
+  { ontologyId: number; data: RenameImpactRequest },
+  TContext
+> => {
+  const mutationOptions = getVocabularyRenameImpactMutationOptions(options);
+
+  return useMutation(mutationOptions, queryClient);
+};
+
+/**
  * Umožňuje nahrát a importovat slovník z RDF souboru (Turtle, JSON-LD). Soubor je validován a uložen do RDF úložiště. Vyžaduje autentizaci.
  * @summary Nahrání slovníku ze souboru
  */
@@ -7783,6 +8137,118 @@ export const useSyncWorkingCopy = <
   TContext
 > => {
   const mutationOptions = getSyncWorkingCopyMutationOptions(options);
+
+  return useMutation(mutationOptions, queryClient);
+};
+
+/**
+ * Pro navržený název vrátí původní a nové IRI pojmu a počet pojmů z jiných slovníků a z NKD, které na původní IRI odkazují. Nic neukládá. Při renamed=false se IRI nemění a nic se neověřuje. Vyžaduje oprávnění upravit pojem.
+ * @summary Dopad přejmenování pojmu
+ */
+export const conceptRenameImpact = (
+  conceptId: number,
+  renameImpactRequest: RenameImpactRequest,
+  options?: SecondParameter<typeof axiosInstance>,
+  signal?: AbortSignal,
+) => {
+  return axiosInstance<ApiResponseDtoRenameImpactDto>(
+    {
+      url: `/api/concept/${conceptId}/rename-impact`,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      data: renameImpactRequest,
+      signal,
+    },
+    options,
+  );
+};
+
+export const getConceptRenameImpactMutationOptions = <
+  TError =
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof conceptRenameImpact>>,
+    TError,
+    { conceptId: number; data: RenameImpactRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof axiosInstance>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof conceptRenameImpact>>,
+  TError,
+  { conceptId: number; data: RenameImpactRequest },
+  TContext
+> => {
+  const mutationKey = ['conceptRenameImpact'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof conceptRenameImpact>>,
+    { conceptId: number; data: RenameImpactRequest }
+  > = (props) => {
+    const { conceptId, data } = props ?? {};
+
+    return conceptRenameImpact(conceptId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ConceptRenameImpactMutationResult = NonNullable<
+  Awaited<ReturnType<typeof conceptRenameImpact>>
+>;
+export type ConceptRenameImpactMutationBody = RenameImpactRequest;
+export type ConceptRenameImpactMutationError =
+  | ApiErrorResponse
+  | ApiErrorResponse
+  | ApiErrorResponse
+  | ApiErrorResponse
+  | ApiErrorResponse
+  | ApiErrorResponse;
+
+/**
+ * @summary Dopad přejmenování pojmu
+ */
+export const useConceptRenameImpact = <
+  TError =
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof conceptRenameImpact>>,
+      TError,
+      { conceptId: number; data: RenameImpactRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof axiosInstance>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof conceptRenameImpact>>,
+  TError,
+  { conceptId: number; data: RenameImpactRequest },
+  TContext
+> => {
+  const mutationOptions = getConceptRenameImpactMutationOptions(options);
 
   return useMutation(mutationOptions, queryClient);
 };
@@ -10818,6 +11284,204 @@ export function useGetValidationReport<
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
   const queryOptions = getGetValidationReportQueryOptions(slug, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey;
+
+  return query;
+}
+
+/**
+ * Trojice slovníku, které stále odkazují na IRI, jež přejmenování odstranilo. Řetěz přejmenování je dohledán k poslednímu IRI; IRI, které opět existuje, se nehlásí. Pouze informace: odkaz se nemění. Vyžaduje přihlášení.
+ * @summary Odkazy na přejmenované pojmy
+ */
+export const renamedReferences = (
+  slug: string,
+  options?: SecondParameter<typeof axiosInstance>,
+  signal?: AbortSignal,
+) => {
+  return axiosInstance<ApiResponseDtoListRenamedReferenceDto>(
+    { url: `/api/ontology/${slug}/renamed-references`, method: 'GET', signal },
+    options,
+  );
+};
+
+export const getRenamedReferencesQueryKey = (slug?: string) => {
+  return [`/api/ontology/${slug}/renamed-references`] as const;
+};
+
+export const getRenamedReferencesQueryOptions = <
+  TData = Awaited<ReturnType<typeof renamedReferences>>,
+  TError =
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse,
+>(
+  slug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof renamedReferences>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof axiosInstance>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getRenamedReferencesQueryKey(slug);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof renamedReferences>>
+  > = ({ signal }) => renamedReferences(slug, requestOptions, signal);
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!slug,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof renamedReferences>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type RenamedReferencesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof renamedReferences>>
+>;
+export type RenamedReferencesQueryError =
+  | ApiErrorResponse
+  | ApiErrorResponse
+  | ApiErrorResponse
+  | ApiErrorResponse
+  | ApiErrorResponse;
+
+export function useRenamedReferences<
+  TData = Awaited<ReturnType<typeof renamedReferences>>,
+  TError =
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse,
+>(
+  slug: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof renamedReferences>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof renamedReferences>>,
+          TError,
+          Awaited<ReturnType<typeof renamedReferences>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof axiosInstance>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useRenamedReferences<
+  TData = Awaited<ReturnType<typeof renamedReferences>>,
+  TError =
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse,
+>(
+  slug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof renamedReferences>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof renamedReferences>>,
+          TError,
+          Awaited<ReturnType<typeof renamedReferences>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof axiosInstance>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useRenamedReferences<
+  TData = Awaited<ReturnType<typeof renamedReferences>>,
+  TError =
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse,
+>(
+  slug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof renamedReferences>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof axiosInstance>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary Odkazy na přejmenované pojmy
+ */
+
+export function useRenamedReferences<
+  TData = Awaited<ReturnType<typeof renamedReferences>>,
+  TError =
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse
+    | ApiErrorResponse,
+>(
+  slug: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof renamedReferences>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof axiosInstance>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getRenamedReferencesQueryOptions(slug, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

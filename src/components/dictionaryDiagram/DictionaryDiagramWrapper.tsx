@@ -13,6 +13,7 @@ import {
   useRenameDiagram,
 } from '@/api/generated';
 import { useCurrentUser } from '@/components/contexts/CurrentUserProvider';
+import { RenamedReferencesBanner } from '@/components/rename/RenamedReferencesBanner';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useQueryInvalidator } from '@/hooks/useQueryInvalidator';
 import { useUnsavedChangesGuard } from '@/hooks/useUnsavedChangesGuard';
@@ -337,6 +338,8 @@ export const DictionaryDiagramWrapper = ({
           })
         }
       />
+
+      <RenamedReferencesBanner slug={slug} />
 
       <div className="flex w-full gap-4 flex-1">
         <DiagramConceptPicker
