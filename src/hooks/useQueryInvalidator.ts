@@ -8,15 +8,19 @@ import {
   getGetOntologyListQueryKey,
   getListForOntologyQueryKey,
 } from '@/api/generated';
+import { invalidateRenamedReferences } from '@/lib/query';
 
 export function useQueryInvalidator() {
   const queryClient = useQueryClient();
 
   return {
     invalidateOntology: async (slug: string) => {
-      return await queryClient.invalidateQueries({
-        queryKey: getGetOntologyDetailQueryKey(encodeURIComponent(slug)),
-      });
+      return await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: getGetOntologyDetailQueryKey(encodeURIComponent(slug)),
+        }),
+        invalidateRenamedReferences(queryClient),
+      ]);
     },
     invalidateConcept: async (slug: string) => {
       return await queryClient.invalidateQueries({

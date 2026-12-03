@@ -6,7 +6,7 @@ import type {
   ApiResponseDtoRenameImpactDto,
   RenameImpactDto,
 } from '@/api/generated';
-import { getErrorMessage } from '@/utils/getErrorMessage';
+import { getErrorMessage, isNotFoundError } from '@/utils/getErrorMessage';
 
 import { useIsOnline } from './useIsOnline';
 
@@ -60,6 +60,11 @@ export const useRenameConfirm = () => {
       }
       setPending({ impact, save });
     } catch (error) {
+      // 404: a backend without the check, or a concept already gone; the save itself reports the latter.
+      if (isNotFoundError(error)) {
+        save();
+        return;
+      }
       toast.error(getErrorMessage(error, tError));
     } finally {
       setChecking(false);

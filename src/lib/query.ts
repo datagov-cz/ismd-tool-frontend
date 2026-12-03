@@ -1,4 +1,4 @@
-import { QueryObserverBaseResult } from '@tanstack/react-query';
+import { QueryClient, QueryObserverBaseResult } from '@tanstack/react-query';
 import axios from 'axios';
 
 type PendingState = Pick<QueryObserverBaseResult, 'isPending' | 'fetchStatus'>;
@@ -25,3 +25,14 @@ export const shouldRetryQuery = (failureCount: number, error: unknown) => {
 
 export const isQueryLoading = ({ isPending, fetchStatus }: PendingState) =>
   isPending && fetchStatus !== 'paused';
+
+/**
+ * Every vocabulary's renamed-references list: a rename leaves its stale references in other vocabularies, and an edit
+ * that fixes one clears it.
+ */
+export const invalidateRenamedReferences = (queryClient: QueryClient) =>
+  queryClient.invalidateQueries({
+    predicate: ({ queryKey }) =>
+      typeof queryKey[0] === 'string' &&
+      queryKey[0].endsWith('/renamed-references'),
+  });
