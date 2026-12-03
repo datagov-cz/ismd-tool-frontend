@@ -18,6 +18,7 @@ import {
   OntologyDetailModelNázev,
 } from '@/api/generated';
 import { Term } from '@/components/dictionaryDetail/Term';
+import { RenamedReferencesBanner } from '@/components/rename/RenamedReferencesBanner';
 import { LanguageSwitcher } from '../conceptDetail/LanguageSwitcher';
 import { Section } from '../conceptDetail/Section';
 import { useCurrentUser } from '../contexts/CurrentUserProvider';
@@ -202,6 +203,10 @@ export const OntologyLayout = ({
               </Section>
             ) : (
               <p className="text-md">{fallbackPopis}</p>
+            )}
+
+            {source === 'ISMD' && slug && (
+              <RenamedReferencesBanner slug={slug} />
             )}
           </div>
 

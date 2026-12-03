@@ -1075,5 +1075,43 @@
         }
       }
     }
+  },
+  "RenameNotification": {
+    "Dialog": {
+      "ConceptTitle": "Přejmenovat pojem?",
+      "VocabularyTitle": "Přejmenovat slovník?",
+      "ConceptIriChange": "Změnou názvu se změní IRI pojmu „{name}“:",
+      "VocabularyIriChange": "{count, plural, =0 {Změnou názvu se změní IRI slovníku „{name}“:} one {Změnou názvu se změní IRI slovníku „{name}“ i jeho pojmu:} other {Změnou názvu se změní IRI slovníku „{name}“ i všech jeho # pojmů:}}",
+      "ConceptReferencedBy": "{count, plural, one {Na původní IRI odkazuje # pojem} few {Na původní IRI odkazují # pojmy} other {Na původní IRI odkazuje # pojmů}} {vocabularies, plural, one {z # jiného slovníku:} other {z # jiných slovníků:}}",
+      "VocabularyReferencedBy": "{count, plural, one {Na slovník nebo jeho pojmy odkazuje # pojem} few {Na slovník nebo jeho pojmy odkazují # pojmy} other {Na slovník nebo jeho pojmy odkazuje # pojmů}} {vocabularies, plural, one {z # jiného slovníku:} other {z # jiných slovníků:}}",
+      "VocabularyItem": "{name} ({count})",
+      "ReferencesStay": "Tyto odkazy se nezmění. Editoři slovníků uvidí upozornění a provazbu mohou upravit.",
+      "NkdAlso": "{count, plural, one {Na původní IRI odkazuje také # pojem v NKD. Ten ISMD nezmění.} few {Na původní IRI odkazují také # pojmy v NKD. Ty ISMD nezmění.} other {Na původní IRI odkazuje také # pojmů v NKD. Ty ISMD nezmění.}}",
+      "NkdOnly": "{count, plural, one {Na původní IRI odkazuje # pojem v NKD. Ten ISMD nezmění.} few {Na původní IRI odkazují # pojmy v NKD. Ty ISMD nezmění.} other {Na původní IRI odkazuje # pojmů v NKD. Ty ISMD nezmění.}}",
+      "NkdUnverified": "Provazby z NKD se nepodařilo ověřit.",
+      "Confirm": "Přejmenovat",
+      "Cancel": "Zrušit"
+    },
+    "Banner": {
+      "Summary": "{count, plural, one {# odkaz v tomto slovníku míří na pojem, který byl přejmenován.} few {# odkazy v tomto slovníku míří na pojmy, které byly přejmenovány.} other {# odkazů v tomto slovníku míří na pojmy, které byly přejmenovány.}}",
+      "Show": "Zobrazit",
+      "Hide": "Skrýt"
+    },
+    "ConceptSection": {
+      "Title": "Odkazy na přejmenované pojmy"
+    },
+    "Reference": {
+      "ConceptRenamed": "Pojem „{oldName}“ ze slovníku „{vocabularyName}“ byl {date} přejmenován na „{newName}“. Tento odkaz stále míří na původní IRI <iri>{oldIri}</iri>, které už neexistuje.",
+      "VocabularyRenamed": "Slovník „{oldVocabularyName}“ byl {date} přejmenován na „{newVocabularyName}“, proto má jeho pojem „{name}“ nové IRI. Tento odkaz stále míří na původní IRI <iri>{oldIri}</iri>.",
+      "RenamedThenDeleted": "Pojem „{oldName}“ byl {date} přejmenován na „{newName}“ a později smazán. Odkaz na <iri>{oldIri}</iri> je neplatný.",
+      "VocabularyItself": "Slovník „{oldName}“ byl {date} přejmenován na „{newName}“. Tento odkaz stále míří na původní IRI <iri>{oldIri}</iri>.",
+      "Fields": {
+        "Range": "Obor hodnot",
+        "Domain": "Definiční obor",
+        "SubClassOf": "Nadřazený pojem",
+        "SubPropertyOf": "Nadřazená vlastnost nebo vztah",
+        "Other": "Vlastnost {property}"
+      }
+    }
   }
 }

@@ -6,6 +6,7 @@ import {
   PublishedConceptDeviationModel,
 } from '@/api/generated';
 import { Section } from '@/components/conceptDetail/Section';
+import { ConceptRenamedReferences } from '@/components/rename/ConceptRenamedReferences';
 
 import { ConceptDeviationSection } from './ConceptDeviatonsSection/ConceptDeviationSection';
 import { ConceptRelation } from './ConceptRelation';
@@ -59,6 +60,13 @@ export const ConceptLayout = ({
             linkSnapshots={linkSnapshots}
           />
         </div>
+      )}
+      {source === 'ISMD' && ontologySlug && conceptDetail.iri && (
+        <ConceptRenamedReferences
+          className="col-span-10 pt-4"
+          ontologySlug={ontologySlug}
+          conceptIri={conceptDetail.iri}
+        />
       )}
       <div className="w-full py-6 col-span-6 flex flex-col gap-2">
         <AltNameSection altName={conceptDetail['alternativní-název']} />
