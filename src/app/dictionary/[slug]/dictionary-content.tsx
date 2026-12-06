@@ -25,6 +25,10 @@ export const DictionaryContent = ({ slug }: Props) => {
   const { user } = useCurrentUser();
   const ontologyDetail = ontology.data?.data?.ontologyDetail;
   const ontologyMetadata = ontology.data?.data?.ontologyMetadata;
+  const isPublished =
+    ontologyMetadata?.sourceTag === 'WORKING_COPY'
+      ? false
+      : ontologyMetadata?.isPublished;
   const publishedConceptDeviations =
     ontology.data?.data?.publishedConceptDeviations;
 
@@ -81,15 +85,17 @@ export const DictionaryContent = ({ slug }: Props) => {
       popis={ontologyDetail.popis}
       fallbackPopis={getPreferredTranslation(ontologyMetadata.popis)}
       statusLabel={
-        ontologyMetadata.isPublished
+        isPublished
           ? t('Main.DictionaryStatus.Published')
           : t('Main.DictionaryStatus.Draft')
       }
-      isPublished={ontologyMetadata.isPublished}
+      isPublished={isPublished}
       concepts={ontologyDetail.pojmy}
       getConceptSlug={getConceptSlug}
       getRelatedTerms={getRelatedTerms}
-      conceptCount={ontologyDetail.pojmy?.length}
+      conceptCount={
+        ontologyDetail['počet-pojmů'] ?? ontologyDetail.pojmy?.length
+      }
       metaData={ontologyMetadata}
       slug={slug}
       deviations={publishedConceptDeviations}

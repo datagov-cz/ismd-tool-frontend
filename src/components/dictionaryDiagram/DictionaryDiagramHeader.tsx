@@ -45,6 +45,7 @@ type DictionaryDiagramHeaderProps = {
   removedOverlays: DiagramLayoutOverlay[];
   diagramVersion?: number;
   hasUnsavedChanges: boolean;
+  hasMaterializationChanges: boolean;
   canEditDiagram: boolean;
   onLayoutSaved: (
     _expected: { nodes: ConceptFlowNode[]; edges: ConceptFlowEdge[] },
@@ -63,6 +64,7 @@ export const DictionaryDiagramHeader = ({
   removedOverlays,
   diagramVersion,
   hasUnsavedChanges,
+  hasMaterializationChanges,
   canEditDiagram,
   onLayoutSaved,
 }: DictionaryDiagramHeaderProps) => {
@@ -301,7 +303,7 @@ export const DictionaryDiagramHeader = ({
               materialize.isPending ||
               deleteDiagram.isPending
             }
-            href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/dictionary/${encodeURIComponent(ontologySlug)}`}
+            href={`${process.env.NEXT_PUBLIC_BASE_PATH}/dictionary/${ontologySlug}`}
           >
             {td('Close')}
           </GovButton>
@@ -329,6 +331,7 @@ export const DictionaryDiagramHeader = ({
               disabled={
                 saveLayout.isPending ||
                 materialize.isPending ||
+                !hasMaterializationChanges ||
                 deleteDiagram.isPending
               }
               onClick={handleMaterialize}

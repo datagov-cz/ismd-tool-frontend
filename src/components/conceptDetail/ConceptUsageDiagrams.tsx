@@ -79,16 +79,18 @@ export const ConceptInDiagram = ({
           <div>
             <span className="font-bold flex items-center gap-2">
               {item.diagramName}{' '}
-              <GovTooltip placement="top">
-                <GovTooltip.Content>
-                  <span className="z-1000!">
-                    Diagram obsahuje změny k materializaci
-                  </span>
-                </GovTooltip.Content>
-                <GovTooltip.Trigger>
-                  <GovIcon name="clock-history" size="s" color="warning" />
-                </GovTooltip.Trigger>
-              </GovTooltip>
+              {item.pending && (
+                <GovTooltip placement="top">
+                  <GovTooltip.Content>
+                    <span className="z-1000!">
+                      Diagram má u tohoto pojmu změny k materializaci
+                    </span>
+                  </GovTooltip.Content>
+                  <GovTooltip.Trigger>
+                    <GovIcon name="clock-history" size="s" color="warning" />
+                  </GovTooltip.Trigger>
+                </GovTooltip>
+              )}
             </span>
             {item.kind === 'NODE' && (
               <>

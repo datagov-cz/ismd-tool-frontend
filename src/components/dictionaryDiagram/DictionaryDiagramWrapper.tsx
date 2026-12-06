@@ -329,6 +329,11 @@ export const DictionaryDiagramWrapper = ({
         removedOverlays={removedOverlays}
         diagramVersion={hydratedDiagram.version}
         hasUnsavedChanges={hasUnsavedChanges}
+        hasMaterializationChanges={
+          (hydratedDiagram.pendingEdits?.length ?? 0) > 0 ||
+          removedOverlays.length > 0 ||
+          edges.some((edge) => edge.data?.pendingChange)
+        }
         canEditDiagram={canEditDiagram}
         onLayoutSaved={(expected, saved) =>
           dispatch({

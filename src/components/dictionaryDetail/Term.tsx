@@ -9,6 +9,8 @@ import {
   GetOntologyDtoPublishedConceptDeviations,
 } from '@/api/generated';
 
+import { changedDeviationFields } from './deviationUtils';
+
 export type TermProps = {
   data: ConceptDetailModel;
   subterms?: { data: ConceptDetailModel; slug: string }[];
@@ -39,19 +41,6 @@ type DeviatedItem = {
   deviation: DeviationEntry;
 };
 
-const changedFields = (deviation: DeviationEntry) =>
-  Object.keys(deviation).filter(
-    (key) =>
-      key !== 'status' &&
-      key !== 'errorMessage' &&
-      key !== 'origin' &&
-      key !== 'source' &&
-      key !== 'obor-hodnot-resolved' &&
-      key !== 'referencované-pojmy-resolved' &&
-      key !== 'agenda-resolved' &&
-      key !== 'ais-resolved',
-  );
-
 const DeviationFooter = ({ items }: { items: DeviatedItem[] }) => {
   const t = useTranslations('DictionaryDetail.Deviations');
 
@@ -70,7 +59,7 @@ const DeviationFooter = ({ items }: { items: DeviatedItem[] }) => {
 
       <div className="flex flex-col">
         {items.map((item, index) => {
-          const fields = changedFields(item.deviation);
+          const fields = changedDeviationFields(item.deviation);
           const hasError = item.deviation.status !== 'HAS_DEVIATIONS';
           const href = `/concept/${item.slug}`;
 

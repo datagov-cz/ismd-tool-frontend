@@ -425,10 +425,10 @@ export interface NkdResource {
 }
 
 export interface ValidationReport {
+  ontologyIri?: string;
+  results?: ValidationResult[];
   id?: number;
   timestamp?: string;
-  results?: ValidationResult[];
-  ontologyIri?: string;
 }
 
 export type ValidationResultSeverity =
@@ -449,10 +449,10 @@ export interface ValidationResult {
   resultPathUri?: string;
   value?: string;
   nkdResource?: NkdResource;
-  error?: boolean;
-  info?: boolean;
   focusNodeName?: string;
   warning?: boolean;
+  info?: boolean;
+  error?: boolean;
 }
 
 export type NameModelName = { [key: string]: string };
