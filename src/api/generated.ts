@@ -700,6 +700,7 @@ export interface OntologyUploadResultDto {
 export interface RejectedConceptDto {
   iri?: string;
   reason?: string;
+  referencedBy: string[];
 }
 
 export type DescriptionModelDescription = { [key: string]: string };

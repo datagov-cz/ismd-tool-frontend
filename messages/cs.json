@@ -484,6 +484,8 @@
       "RejectedConceptsDescription": "Slovník se podařilo vytvořit, ale některé pojmy se neimportovaly. Rozbalte skupinu a zobrazte dotčené pojmy.",
       "RejectedConceptCount": "Pojmů: {count}",
       "RejectedConceptsOverlapNote": "Jeden pojem může být uveden ve více skupinách, pokud má více příčin odmítnutí.",
+      "KeptAsReferenceNote": "Pojmy označené „ponechán jako odkaz“ se do slovníku neimportovaly, ale jejich data v něm zůstala, protože na ně odkazují jiné pojmy (např. jako definiční obor, obor hodnot nebo nadřazená třída). Mezi pojmy slovníku se nezobrazí a nelze je upravovat.",
+      "KeptAsReference": "Ponechán jako odkaz pro: {concepts}",
       "UnknownConcept": "Pojem bez IRI",
       "ConceptIri": "IRI pojmu",
       "TechnicalDetails": "Technické detaily",
