@@ -55,6 +55,7 @@ export interface DiagramLayoutNode {
   parentId?: string;
   collapsed?: boolean;
   visibleProperties?: string[];
+  hiddenProperties?: string[];
 }
 
 export interface DiagramLayoutOverlay {
@@ -261,6 +262,7 @@ export interface DiagramNode {
   position?: PositionDto;
   parentId?: string;
   collapsed?: boolean;
+  hiddenProperties?: string[];
   data?: DiagramNodeData;
 }
 

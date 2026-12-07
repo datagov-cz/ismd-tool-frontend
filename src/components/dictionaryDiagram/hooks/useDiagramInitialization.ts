@@ -1,4 +1,4 @@
-import { ActionDispatch, useEffect, useRef } from 'react';
+import { ActionDispatch, useState } from 'react';
 
 import { ConceptDetailModel, DiagramDto } from '@/api/generated';
 
@@ -19,15 +19,12 @@ export function useDiagramInitialization(
     foreignOntologyNames: Record<string, string>;
   },
   dispatch: ActionDispatch<[action: HistoryAction]>,
-) {
-  const initializedSource = useRef<string | undefined>(undefined);
+): boolean {
+  const [initializedSource, setInitializedSource] = useState<string>();
 
-  useEffect(() => {
-    if (!isReady || initializedSource.current === sourceKey) {
-      return;
-    }
-
-    initializedSource.current = sourceKey;
+  // Runs during render, so the first committed canvas is already the initialized one.
+  if (isReady && initializedSource !== sourceKey) {
+    setInitializedSource(sourceKey);
 
     const hasStoredLayout =
       (diagram?.nodes?.length ?? 0) > 0 ||
@@ -40,5 +37,7 @@ export function useDiagramInitialization(
       diagram: hasStoredLayout ? diagram : undefined,
       foreignOntologyNames,
     });
-  }, [concepts, diagram, dispatch, foreignOntologyNames, isReady, sourceKey]);
+  }
+
+  return initializedSource === sourceKey;
 }
