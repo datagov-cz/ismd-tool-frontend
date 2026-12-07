@@ -258,7 +258,7 @@
       "SourceConcept": "Definiční obor (jiný pojem)",
       "DestinationConcept": "Obor hodnot (jiný pojem)",
       "Warning": "Nelze najít pojem v NKD/ISMD",
-      "ShortQuery": "Hledaný výraz musí mít alspoň 4 znaky",
+      "ShortQuery": "Hledaný výraz musí mít alespoň {min} znaky",
       "ShortQueryRPP": "Hledaný výraz musí mít alspoň 2 znaky",
       "WarningTooltip": "ISMD nebyl schopný nalézt zobrazený pojem, pojem z OFN je ve slovníku vyplněn, ale na základě daného vyplněného IRI nelze najít pojem v NKD/ISMD."
     }
@@ -833,7 +833,7 @@
     "FilterLabel": "Filtrování:",
     "Unpublished": "Rozpracované",
     "NoMoreResults": "Žádné další výsledky",
-    "ShortQuery": "Hledaný výraz musí mít alspoň 4 znaky"
+    "ShortQuery": "Hledaný výraz musí mít alespoň {min} znaky"
   },
   "SearchTypes": {
     "AllTypes": "Všechny typy",
