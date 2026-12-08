@@ -322,6 +322,7 @@ export const DictionaryDiagramWrapper = ({
   return (
     <main className="p-4 bg-primary-subtlest dark:bg-diagram-canvas w-full min-h-[calc(100vh-72px)] flex flex-col gap-4">
       <DictionaryDiagramHeader
+        userId={user?.userId}
         ontologyName={ontologyName}
         ontologySlug={slug}
         diagramId={id}
@@ -332,6 +333,11 @@ export const DictionaryDiagramWrapper = ({
         removedOverlays={removedOverlays}
         diagramVersion={hydratedDiagram.version}
         hasUnsavedChanges={hasUnsavedChanges}
+        hasMaterializationChanges={
+          (hydratedDiagram.pendingEdits?.length ?? 0) > 0 ||
+          removedOverlays.length > 0 ||
+          edges.some((edge) => edge.data?.pendingChange)
+        }
         canEditDiagram={canEditDiagram}
         onLayoutSaved={(expected, saved) =>
           dispatch({

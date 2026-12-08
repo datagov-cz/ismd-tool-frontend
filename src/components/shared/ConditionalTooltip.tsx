@@ -10,7 +10,7 @@ export const ConditionalTooltip = ({
   children: React.ReactNode;
 }) => {
   return active && message ? (
-    <GovTooltip placement="bottom">
+    <GovTooltip placement="left">
       <GovTooltip.Trigger asChild>{children}</GovTooltip.Trigger>
       <GovTooltip.Content className="z-2000!">{message}</GovTooltip.Content>
     </GovTooltip>

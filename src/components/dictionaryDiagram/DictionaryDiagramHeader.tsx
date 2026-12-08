@@ -37,6 +37,7 @@ import { capitalizeFirst } from './utils/capitalizeFirst';
 type DictionaryDiagramHeaderProps = {
   ontologyName?: string;
   ontologySlug: string;
+  userId?: string;
   diagramId: number;
   diagramName?: string;
   concepts: Concept[];
@@ -45,6 +46,7 @@ type DictionaryDiagramHeaderProps = {
   removedOverlays: DiagramLayoutOverlay[];
   diagramVersion?: number;
   hasUnsavedChanges: boolean;
+  hasMaterializationChanges: boolean;
   canEditDiagram: boolean;
   onLayoutSaved: (
     _expected: { nodes: ConceptFlowNode[]; edges: ConceptFlowEdge[] },
@@ -57,12 +59,14 @@ export const DictionaryDiagramHeader = ({
   ontologySlug,
   diagramId,
   diagramName,
+  userId,
   concepts,
   nodes,
   edges,
   removedOverlays,
   diagramVersion,
   hasUnsavedChanges,
+  hasMaterializationChanges,
   canEditDiagram,
   onLayoutSaved,
 }: DictionaryDiagramHeaderProps) => {
@@ -97,7 +101,10 @@ export const DictionaryDiagramHeader = ({
   const deleteDiagram = useDeleteDiagram({
     mutation: {
       onSuccess: async () => {
-        await invalidateOntology(ontologySlug);
+        await Promise.all([
+          invalidateOntology(ontologySlug),
+          invalidateGetAllDiagrams(userId),
+        ]);
         toast.success(td('Deleted'));
         router.push(`/dictionary/${ontologySlug}`);
       },
@@ -225,7 +232,6 @@ export const DictionaryDiagramHeader = ({
       ontologySlug: encodeURIComponent(ontologySlug),
       diagramId,
     });
-    invalidateGetAllDiagrams();
   };
 
   const handleMaterialize = () => requestSave('materialize');
@@ -301,7 +307,7 @@ export const DictionaryDiagramHeader = ({
               materialize.isPending ||
               deleteDiagram.isPending
             }
-            href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/dictionary/${encodeURIComponent(ontologySlug)}`}
+            href={`${process.env.NEXT_PUBLIC_BASE_PATH}/dictionary/${ontologySlug}`}
           >
             {td('Close')}
           </GovButton>
@@ -329,6 +335,7 @@ export const DictionaryDiagramHeader = ({
               disabled={
                 saveLayout.isPending ||
                 materialize.isPending ||
+                !hasMaterializationChanges ||
                 deleteDiagram.isPending
               }
               onClick={handleMaterialize}

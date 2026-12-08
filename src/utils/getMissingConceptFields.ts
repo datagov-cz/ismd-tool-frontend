@@ -118,11 +118,13 @@ export const FIELD_GROUPS: FieldGroup[] = [
         key: 'agenda-resolved',
         labelKey: 'Sections.Agenda',
         anchor: '#agendaCode',
+        types: ['TRIDA'],
       },
       {
         key: 'agendový-informační-systém-resolved',
         labelKey: 'Sections.AgendaInfoSystem',
         anchor: '#agendaSystemCode',
+        types: ['TRIDA'],
       },
       {
         key: 'typ-obsahu-údaje',

@@ -257,10 +257,10 @@
       "OtherConcept": "jiný pojem",
       "SourceConcept": "Definiční obor (jiný pojem)",
       "DestinationConcept": "Obor hodnot (jiný pojem)",
-      "Warning": "Nelze najít pojem v NKD/ISMD",
+      "Warning": "Navázaný pojem se nepodařilo najít v NKD ani ISMD",
       "ShortQuery": "Hledaný výraz musí mít alespoň {min} znaky",
       "ShortQueryRPP": "Hledaný výraz musí mít alspoň 2 znaky",
-      "WarningTooltip": "ISMD nebyl schopný nalézt zobrazený pojem, pojem z OFN je ve slovníku vyplněn, ale na základě daného vyplněného IRI nelze najít pojem v NKD/ISMD."
+      "WarningTooltip": "Tento pojem je ve slovníku uvedený pomocí IRI, ale podle něj se ho nepodařilo najít v NKD ani ISMD."
     }
   },
   "Term": {
@@ -950,7 +950,7 @@
     },
     "Node": {
       "RemovedDescription": "Pojem byl odstraněn ze slovníku.",
-      "RemovedSuffix": " · odstraněno",
+      "RemovedSuffix": "odstraněno",
       "ForeignDictionary": "z cizího slovníku",
       "Class": "Třída",
       "Property": "Vlastnost",

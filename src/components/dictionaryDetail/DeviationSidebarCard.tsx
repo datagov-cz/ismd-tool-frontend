@@ -7,6 +7,8 @@ import {
   GetOntologyDtoPublishedConceptDeviations,
 } from '@/api/generated';
 
+import { changedDeviationFields } from './deviationUtils';
+
 export const DeviationSidebarCard = ({
   deviations,
   concepts,
@@ -45,7 +47,7 @@ export const DeviationSidebarCard = ({
               <span className="text-xs text-foreground font-normal whitespace-nowrap flex items-center">
                 {t('Differences')}
                 <span className="font-bold pl-1">
-                  [{Object.keys(deviations[item.iri!]).length}]
+                  [{changedDeviationFields(deviations[item.iri!]).length}]
                 </span>
                 <GovIcon
                   name="chevron-compact-right"

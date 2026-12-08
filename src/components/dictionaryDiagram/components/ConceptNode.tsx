@@ -31,8 +31,12 @@ const StaleConceptLabel = () => {
   const t = useTranslations('DictionaryDiagram.Node');
   return (
     <GovTooltip placement="top">
-      <span className="z-2000!">{t('RemovedDescription')}</span>
-      <span className="cursor-help">{t('RemovedSuffix')}</span>
+      <GovTooltip.Content>
+        <span className="z-2000!">{t('RemovedDescription')}</span>
+      </GovTooltip.Content>
+      <GovTooltip.Trigger>
+        <span className="cursor-help">{t('RemovedSuffix')}</span>
+      </GovTooltip.Trigger>
     </GovTooltip>
   );
 };
@@ -82,7 +86,7 @@ export const ConceptNode = ({
                   : 'text-dark-blue-subtle dark:text-white',
               )}
             >
-              {getConceptLabel(concept)}
+              {getConceptLabel(concept)} -{' '}
               {concept.stale && <StaleConceptLabel />}
             </span>
             {data.readOnly && (
