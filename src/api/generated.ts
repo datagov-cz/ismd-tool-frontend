@@ -55,6 +55,7 @@ export interface DiagramLayoutNode {
   parentId?: string;
   collapsed?: boolean;
   visibleProperties?: string[];
+  hiddenProperties?: string[];
 }
 
 export interface DiagramLayoutOverlay {
@@ -261,6 +262,7 @@ export interface DiagramNode {
   position?: PositionDto;
   parentId?: string;
   collapsed?: boolean;
+  hiddenProperties?: string[];
   data?: DiagramNodeData;
 }
 
@@ -425,10 +427,10 @@ export interface NkdResource {
 }
 
 export interface ValidationReport {
-  id?: number;
-  timestamp?: string;
   results?: ValidationResult[];
   ontologyIri?: string;
+  id?: number;
+  timestamp?: string;
 }
 
 export type ValidationResultSeverity =
@@ -449,10 +451,10 @@ export interface ValidationResult {
   resultPathUri?: string;
   value?: string;
   nkdResource?: NkdResource;
-  error?: boolean;
+  warning?: boolean;
   info?: boolean;
   focusNodeName?: string;
-  warning?: boolean;
+  error?: boolean;
 }
 
 export type NameModelName = { [key: string]: string };
