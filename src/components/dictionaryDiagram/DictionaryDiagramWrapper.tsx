@@ -98,11 +98,14 @@ export const DictionaryDiagramWrapper = ({
     inDrag: false,
   });
 
-  useDiagramInitialization(
+  // The canvas initializes once, so it must not start from a cached copy that a refetch is replacing: a
+  // property created in the concept form would otherwise be missing until a hard reload.
+  const isRefreshing = diagram.isFetching || ontology.isFetching;
+  const isInitialized = useDiagramInitialization(
     {
       concepts,
       diagram: hydratedDiagram,
-      isReady,
+      isReady: isReady && !isRefreshing,
       sourceKey: `${slug}:${id}`,
       foreignOntologyNames,
     },
@@ -270,7 +273,7 @@ export const DictionaryDiagramWrapper = ({
     message: t('UnsavedChanges'),
   });
 
-  if (isInitialLoadPending) {
+  if (isInitialLoadPending || (isReady && isRefreshing && !isInitialized)) {
     return (
       <main
         className="min-h-[calc(100vh-72px)] w-full bg-primary-subtlest dark:bg-diagram-canvas"
