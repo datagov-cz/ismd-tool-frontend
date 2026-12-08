@@ -258,7 +258,7 @@
       "SourceConcept": "Definiční obor (jiný pojem)",
       "DestinationConcept": "Obor hodnot (jiný pojem)",
       "Warning": "Navázaný pojem se nepodařilo najít v NKD ani ISMD",
-      "ShortQuery": "Hledaný výraz musí mít alspoň 4 znaky",
+      "ShortQuery": "Hledaný výraz musí mít alespoň {min} znaky",
       "ShortQueryRPP": "Hledaný výraz musí mít alspoň 2 znaky",
       "WarningTooltip": "Tento pojem je ve slovníku uvedený pomocí IRI, ale podle něj se ho nepodařilo najít v NKD ani ISMD."
     }
@@ -833,7 +833,7 @@
     "FilterLabel": "Filtrování:",
     "Unpublished": "Rozpracované",
     "NoMoreResults": "Žádné další výsledky",
-    "ShortQuery": "Hledaný výraz musí mít alspoň 4 znaky"
+    "ShortQuery": "Hledaný výraz musí mít alespoň {min} znaky"
   },
   "SearchTypes": {
     "AllTypes": "Všechny typy",
