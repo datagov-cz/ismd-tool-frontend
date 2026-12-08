@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 import { useDebounceValue } from 'usehooks-ts';
 
 import { search, SearchType } from '@/api/generated';
+import { MIN_SEARCH_QUERY_LENGTH } from '@/lib/constants';
 import { Concept, getConceptId } from '../../model/concept';
 
 import { DiagramPickerConcept } from './DiagramConceptPicker';
@@ -45,7 +46,7 @@ export const ConceptPickerSearch = ({
           offset: pageParam,
         }),
       initialPageParam: 0,
-      enabled: debouncedQuery.trim().length > 3,
+      enabled: debouncedQuery.trim().length >= MIN_SEARCH_QUERY_LENGTH,
       getNextPageParam: (lastPage, allPages) => {
         const lastCount = lastPage.data?.results?.length ?? 0;
         if (lastCount < SEARCH_LIMIT) return undefined;

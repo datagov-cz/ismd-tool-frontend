@@ -14,6 +14,7 @@ import { useTranslations } from 'next-intl';
 import { useSearch } from '@/api/generated';
 import { useOutsideClick } from '@/hooks/useOutsideClick';
 import { useScreenSize } from '@/hooks/useScreenSize';
+import { MIN_SEARCH_QUERY_LENGTH } from '@/lib/constants';
 
 import { SearchResultsPopover } from './SearchResultsPopover';
 import {
@@ -59,7 +60,7 @@ export const SearchInput = ({ autoFocus, className, onClose }: Props) => {
     { limit: 5, q: debouncedQuery, type, source },
     {
       query: {
-        enabled: debouncedQuery.trim().length > 3,
+        enabled: debouncedQuery.trim().length >= MIN_SEARCH_QUERY_LENGTH,
       },
     },
   );
@@ -100,7 +101,7 @@ export const SearchInput = ({ autoFocus, className, onClose }: Props) => {
     (e: KeyboardEvent) => {
       if (e.key !== 'Enter') return;
       const trimmed = query.trim();
-      if (trimmed.length < 4) return;
+      if (trimmed.length < MIN_SEARCH_QUERY_LENGTH) return;
 
       const params = new URLSearchParams({ q: trimmed });
       if (type) params.set('type', type);
@@ -112,9 +113,9 @@ export const SearchInput = ({ autoFocus, className, onClose }: Props) => {
   );
 
   const showResults =
-    (!!data?.data && debouncedQuery.trim().length > 3) ||
+    (!!data?.data && debouncedQuery.trim().length >= MIN_SEARCH_QUERY_LENGTH) ||
     isLoading ||
-    (query.trim().length > 0 && query.trim().length <= 3);
+    (query.trim().length > 0 && query.trim().length < MIN_SEARCH_QUERY_LENGTH);
 
   return (
     <div className={clsx('w-full relative', className)} ref={ref}>

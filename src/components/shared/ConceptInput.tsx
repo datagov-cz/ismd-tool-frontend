@@ -16,6 +16,7 @@ import {
   SearchType,
 } from '@/api/generated';
 import { useActiveAnchor } from '@/hooks/useActiveAnchor';
+import { MIN_SEARCH_QUERY_LENGTH } from '@/lib/constants';
 import { RelatedTerm } from '../conceptDetail/Term/RelatedTerm';
 
 const LIMIT = 20;
@@ -92,7 +93,7 @@ export const ConceptInput = ({
           limit: LIMIT,
         }),
       initialPageParam: 0,
-      enabled: query.length > 3,
+      enabled: query.trim().length >= MIN_SEARCH_QUERY_LENGTH,
       getNextPageParam: (lastPage, allPages) => {
         const lastCount = lastPage.data?.results?.length ?? 0;
         if (lastCount < LIMIT) return undefined;
@@ -230,9 +231,9 @@ export const ConceptInput = ({
                     nonFloatingDropDown ? 'relative' : 'absolute',
                   )}
                 >
-                  {query.length < 4 ? (
+                  {query.trim().length < MIN_SEARCH_QUERY_LENGTH ? (
                     <div className="p-4 text-status-error-600 text-sm text-center">
-                      {t('ShortQuery')}
+                      {t('ShortQuery', { min: MIN_SEARCH_QUERY_LENGTH })}
                     </div>
                   ) : isLoading ? (
                     <div className="flex items-center justify-center p-4 text-foreground-muted text-sm gap-2">
