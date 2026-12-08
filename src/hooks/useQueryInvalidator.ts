@@ -63,9 +63,9 @@ export function useQueryInvalidator() {
         queryKey: getListForOntologyQueryKey(encodedSlug),
       });
     },
-    invalidateGetAllDiagrams: async () => {
+    invalidateGetAllDiagrams: async (userId?: string) => {
       return await queryClient.invalidateQueries({
-        queryKey: getGetAllDiagramsQueryKey(),
+        queryKey: getGetAllDiagramsQueryKey({ userId: userId }),
       });
     },
   };

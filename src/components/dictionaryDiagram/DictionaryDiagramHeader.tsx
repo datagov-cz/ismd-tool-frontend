@@ -37,6 +37,7 @@ import { capitalizeFirst } from './utils/capitalizeFirst';
 type DictionaryDiagramHeaderProps = {
   ontologyName?: string;
   ontologySlug: string;
+  userId?: string;
   diagramId: number;
   diagramName?: string;
   concepts: Concept[];
@@ -58,6 +59,7 @@ export const DictionaryDiagramHeader = ({
   ontologySlug,
   diagramId,
   diagramName,
+  userId,
   concepts,
   nodes,
   edges,
@@ -99,7 +101,10 @@ export const DictionaryDiagramHeader = ({
   const deleteDiagram = useDeleteDiagram({
     mutation: {
       onSuccess: async () => {
-        await invalidateOntology(ontologySlug);
+        await Promise.all([
+          invalidateOntology(ontologySlug),
+          invalidateGetAllDiagrams(userId),
+        ]);
         toast.success(td('Deleted'));
         router.push(`/dictionary/${ontologySlug}`);
       },
@@ -227,7 +232,6 @@ export const DictionaryDiagramHeader = ({
       ontologySlug: encodeURIComponent(ontologySlug),
       diagramId,
     });
-    invalidateGetAllDiagrams();
   };
 
   const handleMaterialize = () => requestSave('materialize');

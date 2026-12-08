@@ -319,6 +319,7 @@ export const DictionaryDiagramWrapper = ({
   return (
     <main className="p-4 bg-primary-subtlest dark:bg-diagram-canvas w-full min-h-[calc(100vh-72px)] flex flex-col gap-4">
       <DictionaryDiagramHeader
+        userId={user?.userId}
         ontologyName={ontologyName}
         ontologySlug={slug}
         diagramId={id}

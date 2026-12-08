@@ -425,8 +425,8 @@ export interface NkdResource {
 }
 
 export interface ValidationReport {
-  ontologyIri?: string;
   results?: ValidationResult[];
+  ontologyIri?: string;
   id?: number;
   timestamp?: string;
 }
@@ -449,9 +449,9 @@ export interface ValidationResult {
   resultPathUri?: string;
   value?: string;
   nkdResource?: NkdResource;
-  focusNodeName?: string;
   warning?: boolean;
   info?: boolean;
+  focusNodeName?: string;
   error?: boolean;
 }
 
@@ -6399,7 +6399,7 @@ export type EditConceptBody =
 
 export type SearchParams = {
   /**
-   * Vyhledávací dotaz (min. 4 znaky — odpovídá frontendové validaci a Virtuoso FT370 minimální délce zástupného znaku pro NKD)
+   * Vyhledávací dotaz (min. 3 znaky — odpovídá frontendové validaci; v NKD se slovo kratší než 4 znaky hledá celé, bez zástupného znaku — Virtuoso FT370)
    */
   q: string;
   /**
