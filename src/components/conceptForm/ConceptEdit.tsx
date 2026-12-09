@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { GovIcon, GovTag } from '@gov-design-system-ce/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -273,6 +274,13 @@ export const ConceptEditWrapper = ({ slug }: { slug: string }) => {
 
   const conceptMetadata = data?.data?.conceptMetadata;
   const conceptDetail = data?.data?.conceptDetail;
+
+  // The revision the form was filled from. A refetch (tab focus) must not move it: the form keeps its
+  // first values, and a save from another tab meanwhile has to answer EDIT_CONFLICT.
+  const [loadedRevision, setLoadedRevision] = useState<number>();
+  if (loadedRevision === undefined && conceptMetadata?.revision !== undefined) {
+    setLoadedRevision(conceptMetadata.revision);
+  }
   const conceptName =
     conceptDetail?.['název']?.cs ??
     conceptDetail?.['název']?.sk ??
@@ -304,13 +312,14 @@ export const ConceptEditWrapper = ({ slug }: { slug: string }) => {
       currentNames: conceptDetail?.['název'] ?? {},
       check: () =>
         conceptRenameImpact(conceptId, { nameModel: { name: names } }),
-      save: () => save(conceptId, data),
+      save: () =>
+        save(conceptId, { ...data, expectedRevision: loadedRevision }),
     });
   };
 
   const save = (
     conceptId: number,
-    data: ReturnType<typeof normalizeFormData>,
+    data: ReturnType<typeof normalizeFormData> & { expectedRevision?: number },
   ) => {
     submitForm({
       mutate: editConcept,
