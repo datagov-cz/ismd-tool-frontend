@@ -39,6 +39,7 @@ export const DictionaryEditWrapper = ({ slug }: { slug: string }) => {
 
   return (
     <DictionaryEditForm
+      key={ontologyMetadata.id}
       ontologySlug={slug}
       ontologyID={ontologyMetadata.id}
       metadata={ontologyMetadata}
