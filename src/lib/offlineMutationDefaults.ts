@@ -25,10 +25,7 @@ const tError = createTranslator({
   messages,
   namespace: 'Errors',
 });
-const translateError: (_key: string) => string = (key) =>
-  key === 'OfnWriteNonconformant'
-    ? tError('OfnWriteNonconformant')
-    : tError('UnknownError');
+const translateError: (_key: string) => string = () => tError('UnknownError');
 
 type SideEffects<K extends OfflineMutationKey> = {
   onSuccess: (

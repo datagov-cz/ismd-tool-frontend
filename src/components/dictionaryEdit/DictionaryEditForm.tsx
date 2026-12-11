@@ -122,6 +122,7 @@ export const DictionaryEditForm = ({
           data: {
             nameModel: { name },
             descriptionModel: { description },
+            expectedRevision: metadata.revision,
           },
           ontologyId: ontologyID,
         },

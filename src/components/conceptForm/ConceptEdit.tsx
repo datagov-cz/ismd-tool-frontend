@@ -314,7 +314,10 @@ export const ConceptEditWrapper = ({ slug }: { slug: string }) => {
   ) => {
     submitForm({
       mutate: editConcept,
-      variables: { conceptId, data },
+      variables: {
+        conceptId,
+        data: { ...data, expectedRevision: conceptMetadata?.revision },
+      },
       onSuccess: (response) => {
         const ontologySlug = response.data?.ontologySlug || graphName;
         queryInvalidate.invalidateConcept(

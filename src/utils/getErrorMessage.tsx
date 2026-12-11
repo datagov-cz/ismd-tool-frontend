@@ -7,7 +7,6 @@ type ErrorResponse = {
 
 const ERROR_CODE_TRANSLATIONS: Record<string, string> = {
   SERVER_BUSY: 'ServerBusy',
-  ONTOLOGY_CREATION_CONFLICT: 'OntologyCreationConflict',
 };
 
 export const getErrorMessage = (
@@ -18,9 +17,6 @@ export const getErrorMessage = (
     const errorCode = error.response?.data?.errorCode;
     const translationKey = errorCode && ERROR_CODE_TRANSLATIONS[errorCode];
     if (translationKey) return t(translationKey);
-    if (error.response?.data?.errorCode === 'OFN_WRITE_NONCONFORMANT') {
-      return t('OfnWriteNonconformant');
-    }
     return error.response?.data?.message ?? error.message ?? t('UnknownError');
   }
 
