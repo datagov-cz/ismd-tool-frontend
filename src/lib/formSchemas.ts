@@ -22,7 +22,7 @@ export const uploadOntologySchema = (t: (_key: string) => string) =>
         (file) =>
           'name' in file &&
           typeof file.name === 'string' &&
-          /\.(ttl|jsonld|json-ld)$/i.test(file.name),
+          /\.(ttl|jsonld|json-ld|xlsx|xml|xmi)$/i.test(file.name),
         t('FileUpload.InvalidFileType'),
       ),
   });
