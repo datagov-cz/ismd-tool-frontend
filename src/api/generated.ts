@@ -691,6 +691,7 @@ export interface OntologySummaryDto {
   updatedAt?: string;
   lastValidationStatus?: OntologySummaryDtoLastValidationStatus;
   lastValidationAt?: string;
+  revision?: number;
 }
 
 export interface OntologyUploadResultDto {
@@ -1716,6 +1717,7 @@ export interface ConceptMetadataModel {
   comments?: CommentModel[];
   createdAt?: string;
   updatedAt?: string;
+  revision?: number;
 }
 
 export interface UserModel {
@@ -3041,6 +3043,7 @@ export interface ApiResponseDtoInteger {
 export interface OntologyEditModel {
   nameModel?: NameModel;
   descriptionModel?: DescriptionModel;
+  expectedRevision?: number;
 }
 
 /**
@@ -3279,6 +3282,7 @@ export interface ConceptEditModel {
   relatedLegalSource?: string[];
   exactMatch?: string[];
   inTezaurus?: boolean;
+  expectedRevision?: number;
   conceptTypeEnum?: ConceptEditModelConceptTypeEnum;
 }
 
@@ -4045,6 +4049,7 @@ export interface OntologyDetailMetadataDto {
   updatedAt?: string;
   lastValidationStatus?: OntologyDetailMetadataDtoLastValidationStatus;
   lastValidationAt?: string;
+  revision?: number;
   user?: UserModel;
   comments?: CommentModel[];
   concepts?: ConceptMetadataModel[];
