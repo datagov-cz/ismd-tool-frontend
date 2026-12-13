@@ -700,6 +700,7 @@ export interface OntologySummaryDto {
   revision?: number;
   lastValidationStatus?: OntologySummaryDtoLastValidationStatus;
   lastValidationAt?: string;
+  revision?: number;
 }
 
 export interface OntologyUploadResultDto {
@@ -4106,6 +4107,7 @@ export interface OntologyDetailMetadataDto {
   revision?: number;
   lastValidationStatus?: OntologyDetailMetadataDtoLastValidationStatus;
   lastValidationAt?: string;
+  revision?: number;
   user?: UserModel;
   comments?: CommentModel[];
   concepts?: ConceptMetadataModel[];
