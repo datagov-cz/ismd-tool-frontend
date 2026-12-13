@@ -431,10 +431,10 @@ export interface NkdResource {
 }
 
 export interface ValidationReport {
-  results?: ValidationResult[];
-  ontologyIri?: string;
   id?: number;
   timestamp?: string;
+  results?: ValidationResult[];
+  ontologyIri?: string;
 }
 
 export type ValidationResultSeverity =
@@ -455,10 +455,10 @@ export interface ValidationResult {
   resultPathUri?: string;
   value?: string;
   nkdResource?: NkdResource;
-  focusNodeName?: string;
+  error?: boolean;
   warning?: boolean;
   info?: boolean;
-  error?: boolean;
+  focusNodeName?: string;
 }
 
 export type NameModelName = { [key: string]: string };
@@ -700,7 +700,6 @@ export interface OntologySummaryDto {
   revision?: number;
   lastValidationStatus?: OntologySummaryDtoLastValidationStatus;
   lastValidationAt?: string;
-  revision?: number;
 }
 
 export interface OntologyUploadResultDto {
@@ -4107,7 +4106,6 @@ export interface OntologyDetailMetadataDto {
   revision?: number;
   lastValidationStatus?: OntologyDetailMetadataDtoLastValidationStatus;
   lastValidationAt?: string;
-  revision?: number;
   user?: UserModel;
   comments?: CommentModel[];
   concepts?: ConceptMetadataModel[];
