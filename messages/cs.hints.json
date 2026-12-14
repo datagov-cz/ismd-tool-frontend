@@ -137,10 +137,6 @@
       "codeList": {
         "title": "Číselník",
         "body": "Číselník z Národního katalogu otevřených dat, jehož položky jsou instancemi této třídy. Výběrem se vyplní IRI číselníku i IRI jeho datové sady."
-      },
-      "inTezaurus": {
-        "title": "Zařazení do tezauru",
-        "body": "Označuje, zda je pojem součástí tezauru."
       }
     }
   },
