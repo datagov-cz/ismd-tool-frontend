@@ -1,10 +1,9 @@
 import { z } from 'zod';
 
 const CANONICAL_ELI_PREFIX = 'https://opendata.eselpoint.gov.cz/esel-esb/eli/';
-const CANONICAL_HOST_PREFIX = '://opendata.eselpoint.gov.cz/esel-esb/';
-const LEGACY_HOST_PREFIX = '://opendata.eselpoint.cz/esel-esb/';
-const BARE_LEGACY_HOST_PREFIX = '://eselpoint.cz/';
-const ELI_MARKER = '/eli/';
+const CANONICAL_DOMAIN = 'https://opendata.eselpoint.gov.cz/esel-esb';
+const ELI_CZ = '/eli/cz/';
+const RELATIVE_ELI_CZ = 'eli/cz/';
 const FORBIDDEN_IRI_CHARS = new Set([
   '<',
   '>',
@@ -17,29 +16,12 @@ const FORBIDDEN_IRI_CHARS = new Set([
   '\\',
 ]);
 
+// Same rule as the backend and the spreadsheet conversion: whatever precedes the first /eli/cz/ is
+// replaced by the canonical e-Sbírka domain, so any host, or none, is accepted for an ELI reference.
 const canonicalizeLegalSourceHost = (iri: string): string => {
-  const legacyHostIndex = iri.indexOf(LEGACY_HOST_PREFIX);
-  if (legacyHostIndex >= 0) {
-    return (
-      iri.slice(0, legacyHostIndex) +
-      CANONICAL_HOST_PREFIX +
-      iri.slice(legacyHostIndex + LEGACY_HOST_PREFIX.length)
-    );
-  }
-
-  const bareLegacyHostIndex = iri.indexOf(BARE_LEGACY_HOST_PREFIX);
-  if (
-    bareLegacyHostIndex >= 0 &&
-    iri.indexOf(ELI_MARKER, bareLegacyHostIndex) > 0
-  ) {
-    return (
-      iri.slice(0, bareLegacyHostIndex) +
-      CANONICAL_HOST_PREFIX +
-      iri.slice(bareLegacyHostIndex + BARE_LEGACY_HOST_PREFIX.length)
-    );
-  }
-
-  return iri;
+  if (iri.startsWith(RELATIVE_ELI_CZ)) return `${CANONICAL_DOMAIN}/${iri}`;
+  const eliIndex = iri.indexOf(ELI_CZ);
+  return eliIndex < 0 ? iri : CANONICAL_DOMAIN + iri.slice(eliIndex);
 };
 
 const isValidLegalSourceIri = (value: string): boolean => {
