@@ -1561,7 +1561,6 @@ export interface ConceptCreateModel {
   relatedNonLegalSource?: DigitalObjectModel[];
   relatedLegalSource?: string[];
   exactMatch?: string[];
-  inTezaurus?: boolean;
   conceptTypeEnum?: ConceptCreateModelConceptTypeEnum;
 }
 
@@ -1737,7 +1736,6 @@ export interface ConceptMetadataModel {
   user?: UserModel;
   isPublished?: boolean;
   sourceTag?: ConceptMetadataModelSourceTag;
-  inTezaurus?: boolean;
   comments?: CommentModel[];
   createdAt?: string;
   updatedAt?: string;
@@ -3325,7 +3323,6 @@ export interface ConceptEditModel {
   relatedNonLegalSource?: DigitalObjectModel[];
   relatedLegalSource?: string[];
   exactMatch?: string[];
-  inTezaurus?: boolean;
   expectedRevision?: number;
   conceptTypeEnum?: ConceptEditModelConceptTypeEnum;
 }

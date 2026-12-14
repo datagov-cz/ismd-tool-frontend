@@ -30,7 +30,6 @@ export type ConceptType = {
   relatedNonLegalSource: string;
   relatedLegalSource: string;
   exactMatch: string;
-  inTezaurus: string;
   conceptTypeEnum: string;
   type: string;
   agendaCode: string;
