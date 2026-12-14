@@ -58,6 +58,9 @@ export const ConceptLayout = ({
             resolved={resolvedRelations}
             conceptId={conceptId}
             linkSnapshots={linkSnapshots}
+            canManage={!!isOwnerLoggedIn}
+            conceptSlug={slug}
+            ontologySlug={ontologySlug}
           />
         </div>
       )}
