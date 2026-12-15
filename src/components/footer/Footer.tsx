@@ -4,7 +4,6 @@ import React from 'react';
 import { GovButton, GovIcon, GovLink } from '@gov-design-system-ce/react';
 import { useTranslations } from 'next-intl';
 
-import { useLogin } from '@/hooks/useLogin';
 import { scrollTop } from '@/lib/windowUtils';
 
 import { FooterColumn } from './FooterColumn';
@@ -15,12 +14,6 @@ interface Props {
 
 export const Footer = ({ isGated = false }: Props) => {
   const t = useTranslations('Footer');
-  const login = useLogin();
-
-  const handleAdminLogin = (event: React.MouseEvent) => {
-    event.preventDefault();
-    login();
-  };
 
   if (isGated) {
     return (
@@ -74,12 +67,16 @@ export const Footer = ({ isGated = false }: Props) => {
             <FooterColumn title={t('LinkColumn.Title')}>
               <ul className="space-y-3">
                 <li>
-                  <GovLink href="#" size="s">
+                  <GovLink href="https://data.gov.cz/" size="s" target="_blank">
                     {t('LinkColumn.Link1')}
                   </GovLink>
                 </li>
                 <li>
-                  <GovLink href="#" size="s">
+                  <GovLink
+                    href="https://data.gov.cz/popis-dat/"
+                    size="s"
+                    target="_blank"
+                  >
                     {t('LinkColumn.Link2')}
                   </GovLink>
                 </li>
@@ -90,14 +87,6 @@ export const Footer = ({ isGated = false }: Props) => {
                     size="s"
                   >
                     {t('LinkColumn.Link3')}
-                  </GovLink>
-                </li>
-                <li>
-                  {/* No kc_idp_hint, so Keycloak shows its own login page — the
-                      only route to a local (admin) account once the IdP buttons
-                      above take everyone straight to CAAIS or NIA. */}
-                  <GovLink href="#" size="s" onClick={handleAdminLogin}>
-                    {t('LinkColumn.AdminLogin')}
                   </GovLink>
                 </li>
               </ul>

@@ -1,12 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { GovButton, GovIcon, GovMessage } from '@gov-design-system-ce/react';
+import { GovButton } from '@gov-design-system-ce/react';
 import { useTranslations } from 'next-intl';
 
 import { useRenamedReferences } from '@/api/generated';
 import { useCurrentUser } from '@/components/contexts/CurrentUserProvider';
 
+import { DismissibleRenameMessage } from './DismissibleRenameMessage';
 import {
   RenamedReferenceText,
   useRenamedReferenceField,
@@ -25,41 +26,48 @@ export const RenamedReferencesBanner = ({ slug }: { slug: string }) => {
   if (references.length === 0) return null;
 
   return (
-    <div role="status">
-      <GovMessage
-        color="warning"
-        type="subtle"
-        icon={<GovIcon type="components" name="info-circle" />}
-      >
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <span>{t('Summary', { count: references.length })}</span>
-            <GovButton
-              type="base"
-              color="primary"
-              size="s"
-              onClick={() => setExpanded((open) => !open)}
-            >
-              {t(expanded ? 'Hide' : 'Show')}
-            </GovButton>
-          </div>
-          {expanded && (
-            <ul className="flex flex-col gap-2">
-              {references.map((reference) => (
-                <li
-                  key={`${reference.referrerIri}|${reference.property}|${reference.oldIri}`}
-                >
-                  <span className="block text-xs font-medium text-card-description">
-                    {reference.referrerName ?? reference.referrerIri} ·{' '}
-                    {field(reference.property)}
-                  </span>
-                  <RenamedReferenceText reference={reference} />
-                </li>
-              ))}
-            </ul>
-          )}
+    <DismissibleRenameMessage
+      key={JSON.stringify([
+        slug,
+        references
+          .map((r) => [
+            r.referrerIri,
+            r.property,
+            r.oldIri,
+            r.currentIri,
+            r.status,
+          ])
+          .sort(),
+      ])}
+    >
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <span>{t('Summary', { count: references.length })}</span>
+          <GovButton
+            type="base"
+            color="primary"
+            size="s"
+            onClick={() => setExpanded((open) => !open)}
+          >
+            {t(expanded ? 'Hide' : 'Show')}
+          </GovButton>
         </div>
-      </GovMessage>
-    </div>
+        {expanded && (
+          <ul className="flex flex-col gap-2">
+            {references.map((reference) => (
+              <li
+                key={`${reference.referrerIri}|${reference.property}|${reference.oldIri}`}
+              >
+                <span className="block text-xs font-medium text-card-description">
+                  {reference.referrerName ?? reference.referrerIri} ·{' '}
+                  {field(reference.property)}
+                </span>
+                <RenamedReferenceText reference={reference} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </DismissibleRenameMessage>
   );
 };

@@ -49,6 +49,7 @@ export const SearchInput = ({ autoFocus, className, onClose }: Props) => {
   }, []);
 
   const closeResults = useCallback(() => {
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
     setDebouncedQuery('');
     setQuery('');
   }, []);
@@ -112,10 +113,8 @@ export const SearchInput = ({ autoFocus, className, onClose }: Props) => {
     [query, type, source, router, onClose],
   );
 
-  const showResults =
-    (!!data?.data && debouncedQuery.trim().length >= MIN_SEARCH_QUERY_LENGTH) ||
-    isLoading ||
-    (query.trim().length > 0 && query.trim().length < MIN_SEARCH_QUERY_LENGTH);
+  const showResults = query.trim().length > 0;
+  const waitingForSearch = query.trim() !== debouncedQuery.trim();
 
   return (
     <div className={clsx('w-full relative', className)} ref={ref}>
@@ -154,14 +153,14 @@ export const SearchInput = ({ autoFocus, className, onClose }: Props) => {
       {showResults && (
         <SearchResultsPopover
           data={data?.data}
-          query={debouncedQuery}
+          query={query.trim()}
           type={type}
           source={source}
           onClose={() => {
-            setDebouncedQuery('');
+            closeResults();
             onClose?.();
           }}
-          loading={isLoading}
+          loading={waitingForSearch || isLoading}
         />
       )}
     </div>
