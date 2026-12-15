@@ -18,6 +18,7 @@ import { ConceptCard } from '@/components/shared/ConceptCard/ConceptCard';
 import { DiagramCard } from '@/components/shared/DiagramCard/DiagramCard';
 import { DictionaryCard } from '@/components/shared/DictionaryCard/DictionaryCard';
 import { PageLoader } from '@/components/shared/PageLoader';
+import { MIN_SEARCH_QUERY_LENGTH } from '@/lib/constants';
 
 const LIMIT = 20;
 
@@ -55,7 +56,7 @@ const Search = () => {
           limit: LIMIT,
         }),
       initialPageParam: 0,
-      enabled: q.trim().length > 1,
+      enabled: q.trim().length >= MIN_SEARCH_QUERY_LENGTH,
       getNextPageParam: (lastPage, allPages) => {
         const lastCount = lastPage.data?.results?.length ?? 0;
 

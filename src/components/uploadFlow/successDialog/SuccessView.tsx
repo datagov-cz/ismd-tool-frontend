@@ -72,6 +72,9 @@ export const SuccessView = ({ onClose, ontologyData }: SuccessViewProps) => {
   const t = useTranslations('UploadOntology');
   const rejectedConcepts = ontologyData.rejectedConcepts ?? [];
   const rejectionGroups = groupRejectedConcepts(rejectedConcepts);
+  const anyKeptAsReference = rejectedConcepts.some(
+    (concept) => (concept.referencedBy ?? []).length > 0,
+  );
   const rejectionLabels: Record<RejectionReasonKey, string> = {
     OutsideNamespace: t('SuccessDialog.RejectionReasons.OutsideNamespace'),
     UndefinedProperty: t('SuccessDialog.RejectionReasons.UndefinedProperty'),
@@ -171,6 +174,15 @@ export const SuccessView = ({ onClose, ontologyData }: SuccessViewProps) => {
                           {t('SuccessDialog.UnknownConcept')}
                         </span>
                       )}
+                      {(concept.referencedBy ?? []).length > 0 && (
+                        <p className="mt-1 text-sm break-words">
+                          {t('SuccessDialog.KeptAsReference', {
+                            concepts: (concept.referencedBy ?? [])
+                              .map(getConceptLabel)
+                              .join(', '),
+                          })}
+                        </p>
+                      )}
                       {concept.reason && (
                         <details className="mt-1 text-sm text-foreground-muted">
                           <summary className="w-fit cursor-pointer hover:underline">
@@ -194,6 +206,11 @@ export const SuccessView = ({ onClose, ontologyData }: SuccessViewProps) => {
               </details>
             ))}
           </div>
+          {anyKeptAsReference && (
+            <p className="text-xs text-foreground-muted">
+              {t('SuccessDialog.KeptAsReferenceNote')}
+            </p>
+          )}
           {rejectionGroups.length > 1 && (
             <p className="text-xs text-foreground-muted">
               {t('SuccessDialog.RejectedConceptsOverlapNote')}

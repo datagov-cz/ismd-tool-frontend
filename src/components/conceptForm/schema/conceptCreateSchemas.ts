@@ -28,7 +28,6 @@ export const ConceptCreateModelSchema = z.object({
   relatedNonLegalSource: z.array(DigitalObject).optional(),
   relatedLegalSource: LegalSourceListSchema,
   exactMatch: z.array(ConceptRef).optional(),
-  inTezaurus: z.boolean().optional(),
 });
 
 export const ClassConceptModelSchema = ConceptCreateModelSchema.extend({

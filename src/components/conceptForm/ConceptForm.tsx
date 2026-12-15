@@ -53,7 +53,6 @@ export const BASE_DEFAULTS: Omit<
   relatedNonLegalSource: [],
   relatedLegalSource: [],
   exactMatch: [],
-  inTezaurus: false,
   type: '',
   broaderConcept: [],
   dataType: undefined,

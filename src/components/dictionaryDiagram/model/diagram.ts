@@ -30,6 +30,8 @@ import {
 export type ConceptNodeData = {
   concept: Concept;
   vlastnosti: Concept[];
+  /** IRIs of the properties removed from this class; their domain stays this class. */
+  hiddenVlastnosti?: string[];
   readOnly?: boolean;
   foreignOntologyName?: string;
   currentOntologyName?: string;
@@ -322,6 +324,7 @@ export const buildDiagramLayoutDto = (
         : undefined,
       collapsed: node.data.propertiesCollapsed ?? true,
       visibleProperties: node.data.vlastnosti.map(getConceptId),
+      hiddenProperties: node.data.hiddenVlastnosti ?? [],
     })),
     edges: layoutEdges,
     overlays: removedOverlays,
@@ -452,6 +455,7 @@ export const buildPersistedDiagram = (
           data: {
             concept,
             vlastnosti,
+            hiddenVlastnosti: savedNode.hiddenProperties ?? [],
             readOnly: savedNode.data?.readOnly,
             propertiesCollapsed: savedNode.collapsed ?? true,
             foreignOntologyName: savedConceptIri
@@ -1186,6 +1190,7 @@ export const diagramReducer = (
         return state;
       }
 
+      const propertyIri = getConceptIri(action.vlastnost);
       const nodes = state.nodes.map((node) => {
         if (node.id === action.targetNodeId) {
           return {
@@ -1193,6 +1198,10 @@ export const diagramReducer = (
             data: {
               ...node.data,
               vlastnosti: [...node.data.vlastnosti, action.vlastnost],
+              // Dropping a property on a class that hid it shows it there again.
+              hiddenVlastnosti: (node.data.hiddenVlastnosti ?? []).filter(
+                (iri) => iri !== propertyIri,
+              ),
             },
           };
         }
@@ -1212,14 +1221,17 @@ export const diagramReducer = (
         return node;
       });
 
-      const propertyIri = getConceptIri(action.vlastnost);
       const domain = getConceptIri(targetNode.data.concept);
+      // Back on its live domain there is nothing to stage, only an earlier move to discard.
+      const backHome = domain === getDefinicniObor(action.vlastnost);
       return {
         ...state,
         nodes,
         removedOverlays: addRemovedOverlays(state.removedOverlays, [
           propertyIri && domain
-            ? { conceptIri: propertyIri, domain }
+            ? backHome
+              ? { conceptIri: propertyIri }
+              : { conceptIri: propertyIri, domain }
             : undefined,
         ]),
       };
@@ -1229,14 +1241,17 @@ export const diagramReducer = (
       const targetNode = state.nodes.find(
         (node) => node.id === action.targetNodeId,
       );
-      if (
-        !targetNode?.data.vlastnosti.some(
-          (vlastnost) => getConceptId(vlastnost) === action.vlastnostId,
-        )
-      ) {
+      const removedProperty = targetNode?.data.vlastnosti.find(
+        (vlastnost) => getConceptId(vlastnost) === action.vlastnostId,
+      );
+      if (!targetNode || !removedProperty) {
         return state;
       }
 
+      const removedPropertyIri = getConceptIri(removedProperty);
+      const classIri = getConceptIri(targetNode.data.concept);
+      // A live row is hidden on this class; a stale one simply leaves the last-rendered list.
+      const hides = !removedProperty.stale && !!removedPropertyIri;
       const nodes = state.nodes.map((node) =>
         node.id === action.targetNodeId
           ? {
@@ -1246,23 +1261,35 @@ export const diagramReducer = (
                 vlastnosti: node.data.vlastnosti.filter(
                   (vlastnost) => getConceptId(vlastnost) !== action.vlastnostId,
                 ),
+                hiddenVlastnosti:
+                  hides && removedPropertyIri
+                    ? [
+                        ...(node.data.hiddenVlastnosti ?? []).filter(
+                          (iri) => iri !== removedPropertyIri,
+                        ),
+                        removedPropertyIri,
+                      ]
+                    : node.data.hiddenVlastnosti,
               },
             }
           : node,
       );
 
-      const removedProperty = targetNode.data.vlastnosti.find(
-        (vlastnost) => getConceptId(vlastnost) === action.vlastnostId,
-      );
-      const removedPropertyIri =
-        removedProperty && getConceptIri(removedProperty);
+      // A live row sits outside its live domain only because a domain move was staged onto this class;
+      // removing it discards that move. A row on its live domain has nothing staged to discard.
+      const discards =
+        !!removedPropertyIri &&
+        (removedProperty.stale ||
+          getDefinicniObor(removedProperty) !== classIri);
 
       return {
         ...state,
         nodes,
-        removedOverlays: addRemovedOverlays(state.removedOverlays, [
-          removedPropertyIri ? { conceptIri: removedPropertyIri } : undefined,
-        ]),
+        removedOverlays: discards
+          ? addRemovedOverlays(state.removedOverlays, [
+              { conceptIri: removedPropertyIri },
+            ])
+          : state.removedOverlays,
       };
     }
 

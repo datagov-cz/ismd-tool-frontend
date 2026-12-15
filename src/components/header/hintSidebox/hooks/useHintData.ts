@@ -11,8 +11,14 @@ export function useHintTree() {
     if (cached) setTree(JSON.parse(cached));
 
     fetchApi('/api/hint-tree')
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error('Unable to load hint tree');
+        return r.json();
+      })
       .then((data: FileNode[]) => {
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error('Hint tree is empty');
+        }
         setTree(data);
         localStorage.setItem('cached-hint-tree', JSON.stringify(data));
       })
@@ -64,8 +70,14 @@ export function useHintFile(path: string | null) {
     if (cached) setContent(cached);
 
     fetchApi(`/api/hint-file?filePath=${encodeURIComponent(path)}`)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error('Unable to load hint file');
+        return r.json();
+      })
       .then((data: { content: string }) => {
+        if (typeof data.content !== 'string') {
+          throw new Error('Hint file response has no content');
+        }
         setContent(data.content);
         localStorage.setItem(cacheKey, data.content);
       })

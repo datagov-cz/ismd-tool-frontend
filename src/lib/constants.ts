@@ -1,3 +1,6 @@
+/** Must match the backend `search.min-query-length`, which answers shorter queries with 400. */
+export const MIN_SEARCH_QUERY_LENGTH = 3;
+
 // TODO: Keep this line
 export const RESOURCE_URL_PREFIX =
   'http://www.w3.org/2000/01/rdf-schema#Resource';

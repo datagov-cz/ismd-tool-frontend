@@ -33,7 +33,6 @@ export const conceptHintKeys = [
   'superProperty',
   'superRelation',
   'codeList',
-  'inTezaurus',
 ] as const;
 
 export const dictionaryHintKeys = [

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { GovIcon, GovTag } from '@gov-design-system-ce/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
@@ -92,8 +93,11 @@ export const DictionaryEditForm = ({
   const form = useForm<OntologyEditModel>({
     resolver: zodResolver(ontologyEditModelSchema(t)),
     defaultValues: buildValues(),
-    values: buildValues(),
   });
+
+  // Filled once: a refetch (tab focus) must neither replace what the user typed nor move the revision,
+  // so a save from another tab meanwhile answers EDIT_CONFLICT instead of being overwritten.
+  const [loadedRevision] = useState(metadata.revision);
 
   useFormDraft(form, storageKey);
 
@@ -122,6 +126,7 @@ export const DictionaryEditForm = ({
           data: {
             nameModel: { name },
             descriptionModel: { description },
+            expectedRevision: loadedRevision,
           },
           ontologyId: ontologyID,
         },

@@ -152,6 +152,10 @@
     "AcceptSelected": "Převzít vybrané změny",
     "UpdateAndKeepLink": "Zachovat propojení a aktualizovat",
     "Updating": "Aktualizuji…",
+    "NkdConceptNotFoundTitle": "Pojem už není dostupný v NKD",
+    "NkdConceptNotFoundDescription": "Propojení na „{concept}“ zůstává zachováno. Můžete ho odebrat.",
+    "RemoveLocalCopy": "Odebrat propojení",
+    "Removing": "Odebírám…",
     "LocalVersion": "Lokální verze",
     "PublishedVersion": "Publikovaná verze",
     "Yes": "ANO",
@@ -257,10 +261,10 @@
       "OtherConcept": "jiný pojem",
       "SourceConcept": "Definiční obor (jiný pojem)",
       "DestinationConcept": "Obor hodnot (jiný pojem)",
-      "Warning": "Nelze najít pojem v NKD/ISMD",
-      "ShortQuery": "Hledaný výraz musí mít alspoň 4 znaky",
+      "Warning": "Navázaný pojem se nepodařilo najít v NKD a ISMD",
+      "ShortQuery": "Hledaný výraz musí mít alespoň {min} znaky",
       "ShortQueryRPP": "Hledaný výraz musí mít alspoň 2 znaky",
-      "WarningTooltip": "ISMD nebyl schopný nalézt zobrazený pojem, pojem z OFN je ve slovníku vyplněn, ale na základě daného vyplněného IRI nelze najít pojem v NKD/ISMD."
+      "WarningTooltip": "Tento pojem je ve slovníku uvedený pomocí IRI, ale podle něj se ho nepodařilo najít v NKD ani ISMD."
     }
   },
   "Term": {
@@ -469,8 +473,8 @@
     "FileUpload": {
       "Drag": "Přetáhnětě soubor nebo",
       "Upload": "Nahrát ze zařízení",
-      "Supported": "Podporované formáty: .TTL, .JSONLD",
-      "InvalidFileType": "Vyberte soubor s příponou .TTL nebo .JSONLD."
+      "Supported": "Podporované formáty: .TTL, .JSONLD, .XLSX, .XML, .XMI",
+      "InvalidFileType": "Vyberte soubor s příponou .TTL, .JSONLD, .XLSX, .XML nebo .XMI."
     },
     "ConfirmCancelDialog": {
       "Title": "Máte neuložené změny, chcete ukončit vytváření slovníku?",
@@ -484,6 +488,8 @@
       "RejectedConceptsDescription": "Slovník se podařilo vytvořit, ale některé pojmy se neimportovaly. Rozbalte skupinu a zobrazte dotčené pojmy.",
       "RejectedConceptCount": "Pojmů: {count}",
       "RejectedConceptsOverlapNote": "Jeden pojem může být uveden ve více skupinách, pokud má více příčin odmítnutí.",
+      "KeptAsReferenceNote": "Pojmy označené „ponechán jako odkaz“ se do slovníku neimportovaly, ale jejich data v něm zůstala, protože na ně odkazují jiné pojmy (např. jako definiční obor, obor hodnot nebo nadřazená třída). Mezi pojmy slovníku se nezobrazí a nelze je upravovat.",
+      "KeptAsReference": "Ponechán jako odkaz pro: {concepts}",
       "UnknownConcept": "Pojem bez IRI",
       "ConceptIri": "IRI pojmu",
       "TechnicalDetails": "Technické detaily",
@@ -522,9 +528,7 @@
     "UnknownError": "Neznámý error",
     "LoadFailed": "Data se nepodařilo načíst",
     "Retry": "Zkusit znovu",
-    "OfnWriteNonconformant": "Změny se nepodařilo uložit. Nahlaste prosím tento problém správci.",
     "ServerBusy": "Služba je právě vytížená. Zkuste to prosím za chvíli znovu.",
-    "OntologyCreationConflict": "Slovník právě zpracovává předchozí změny. Zkuste nahrání zopakovat později.",
     "NameRequired": "Název je povinný",
     "NameTooLong": "Název může mít maximálně 255 znaků",
     "CSNameRequired": "Název (CS) je povinný"
@@ -652,7 +656,6 @@
         "RelatedLegalSource": "Související ustanovení právního předpisu",
         "RelatedNonLegalSource": "Související nelegislativní zdroj",
         "ExactMatch": "Ekvivalentní pojem",
-        "InThesaurus": "V Tezaurus",
         "AgendaCode": "Agenda",
         "AgendaSystemCode": "Agendový informační systém",
         "ContentType": "Typ obsahu údajů",
@@ -833,7 +836,7 @@
     "FilterLabel": "Filtrování:",
     "Unpublished": "Rozpracované",
     "NoMoreResults": "Žádné další výsledky",
-    "ShortQuery": "Hledaný výraz musí mít alspoň 4 znaky"
+    "ShortQuery": "Hledaný výraz musí mít alespoň {min} znaky"
   },
   "SearchTypes": {
     "AllTypes": "Všechny typy",
@@ -948,7 +951,7 @@
     },
     "Node": {
       "RemovedDescription": "Pojem byl odstraněn ze slovníku.",
-      "RemovedSuffix": " · odstraněno",
+      "RemovedSuffix": "odstraněno",
       "ForeignDictionary": "z cizího slovníku",
       "Class": "Třída",
       "Property": "Vlastnost",
@@ -1077,6 +1080,7 @@
     }
   },
   "RenameNotification": {
+    "Dismiss": "Skrýt upozornění",
     "Dialog": {
       "ConceptTitle": "Přejmenovat pojem?",
       "VocabularyTitle": "Přejmenovat slovník?",

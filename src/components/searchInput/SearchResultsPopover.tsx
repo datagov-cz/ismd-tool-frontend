@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
 
 import { SearchResponseDto, SearchSource, SearchType } from '@/api/generated';
+import { MIN_SEARCH_QUERY_LENGTH } from '@/lib/constants';
 import { CircularLoader } from '../shared/CircularLoader';
 
 import { SearchResultColumn } from './SearchResultColumn';
@@ -30,10 +31,10 @@ export const SearchResultsPopover = ({
 
   const base = process.env.NEXT_PUBLIC_BASE_PATH;
 
-  if (query.length < 4) {
+  if (query.trim().length < MIN_SEARCH_QUERY_LENGTH) {
     return (
       <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-surface border border-border-default rounded-lg shadow-lg p-10 text-status-error-600">
-        {t('ShortQuery')}
+        {t('ShortQuery', { min: MIN_SEARCH_QUERY_LENGTH })}
       </div>
     );
   }

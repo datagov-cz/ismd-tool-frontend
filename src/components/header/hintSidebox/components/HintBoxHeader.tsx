@@ -32,12 +32,14 @@ export function HintboxHeader({
           {t('ISMD')}
         </span>
 
-        <Searchbar
-          placeholder={t('SearchPlaceholder')}
-          hasSearchIcon
-          size="s"
-          onChange={onSearchChange}
-        />
+        <div className="min-w-0 flex-1">
+          <Searchbar
+            placeholder={t('SearchPlaceholder')}
+            hasSearchIcon
+            size="s"
+            onChange={onSearchChange}
+          />
+        </div>
 
         <div className="ml-auto flex items-center gap-2">
           <button

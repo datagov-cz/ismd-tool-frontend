@@ -32,7 +32,10 @@ export const VisitedOntologies = () => {
   const [visitedEntries, setVisitedEntries] = useState<VisitedEntry[]>([]);
 
   useEffect(() => {
-    if (!user?.userId) return;
+    if (!user?.userId) {
+      setVisitedEntries([]);
+      return;
+    }
     const key = `dictionarySlugs_${user?.userId}`;
     const stored = localStorage.getItem(key);
     if (stored) {

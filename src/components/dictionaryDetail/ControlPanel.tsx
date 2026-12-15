@@ -47,7 +47,8 @@ export const ControlPanel = ({
   const tEdit = useTranslations('DictionaryDetail.EditOntology');
   const td = useTranslations('DictionaryDiagram.Header');
   const { user: currentUser, isAdmin } = useCurrentUser();
-  const { invalidateOntologyDiagramsList } = useQueryInvalidator();
+  const { invalidateOntologyDiagramsList, invalidateGetAllDiagrams } =
+    useQueryInvalidator();
 
   const setIsCommentBoxOpen = useCommentBoxStore((state) => state.setIsOpen);
 
@@ -65,8 +66,10 @@ export const ControlPanel = ({
   const deleteDiagram = useDeleteDiagram({
     mutation: {
       onSuccess: async () => {
-        await invalidateOntologyDiagramsList(slug);
-        router;
+        await Promise.all([
+          invalidateOntologyDiagramsList(slug),
+          invalidateGetAllDiagrams(currentUser?.userId),
+        ]);
         toast.success(td('Deleted'));
         router.push(`/dictionary/${slug}`);
       },

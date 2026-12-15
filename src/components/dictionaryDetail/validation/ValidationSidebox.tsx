@@ -73,7 +73,7 @@ const ValidationAccordionSection = ({
   if (rules.length === 0) return null;
 
   const getConceptSlug = (concept: ValidationResult) =>
-    concepts?.find((m) => m.conceptIri === concept.value)?.slug || '';
+    concepts?.find((m) => m.conceptIri === concept.focusNodeUri)?.slug;
 
   return (
     <GovAccordion size="m" className="space-y-2!">
@@ -101,37 +101,46 @@ const ValidationAccordionSection = ({
           }
         >
           <div>
-            {item.items.map((result: ValidationResult, index: number) => (
-              <div
-                key={result.focusNodeUri}
-                className={clsx(
-                  'flex justify-between w-full p-2',
-                  index !== 0 && 'border-t border-border-default',
-                )}
-              >
-                <div className="flex gap-2 items-center">
-                  <GovIcon
-                    type="components"
-                    size="s"
-                    color="primary"
-                    name="card-heading"
-                    className="mt-1!"
-                  />
-                  <p className="font-bold! text-accent">
-                    {result.focusNodeName}
-                  </p>
-                </div>
-                <GovButton
-                  type="outlined"
-                  color="primary"
-                  size="xs"
-                  href={`${process.env.NEXT_PUBLIC_BASE_PATH}/concept/${getConceptSlug(result)}`}
-                  iconEnd={<GovIcon name="arrow-right" size="l" />}
+            {item.items.map((result: ValidationResult, index: number) => {
+              const conceptSlug = getConceptSlug(result);
+
+              return (
+                <div
+                  key={result.focusNodeUri}
+                  className={clsx(
+                    'flex justify-between w-full p-2',
+                    index !== 0 && 'border-t border-border-default',
+                  )}
                 >
-                  {t('OpenConcept')}
-                </GovButton>
-              </div>
-            ))}
+                  <div className="flex gap-2 items-center">
+                    <GovIcon
+                      type="components"
+                      size="s"
+                      color="primary"
+                      name="card-heading"
+                      className="mt-1!"
+                    />
+                    <p className="font-bold! text-accent">
+                      {result.focusNodeName}
+                    </p>
+                  </div>
+                  <GovButton
+                    type="outlined"
+                    color="primary"
+                    size="xs"
+                    disabled={!conceptSlug}
+                    href={
+                      conceptSlug
+                        ? `${process.env.NEXT_PUBLIC_BASE_PATH}/concept/${conceptSlug}`
+                        : undefined
+                    }
+                    iconEnd={<GovIcon name="arrow-right" size="l" />}
+                  >
+                    {t('OpenConcept')}
+                  </GovButton>
+                </div>
+              );
+            })}
           </div>
         </GovAccordionItem>
       ))}
