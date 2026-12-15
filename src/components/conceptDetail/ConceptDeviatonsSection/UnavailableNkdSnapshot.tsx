@@ -42,7 +42,7 @@ export const UnavailableNkdSnapshot = ({
       {
         onSuccess: () => {
           void Promise.all([
-            invalidator.invalidateConcept(conceptSlug),
+            invalidator.invalidateConcept(decodeURIComponent(conceptSlug)),
             ontologySlug ? invalidator.invalidateOntology(ontologySlug) : null,
           ]);
         },

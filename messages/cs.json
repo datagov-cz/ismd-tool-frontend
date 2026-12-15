@@ -1080,6 +1080,7 @@
     }
   },
   "RenameNotification": {
+    "Dismiss": "Skrýt upozornění",
     "Dialog": {
       "ConceptTitle": "Přejmenovat pojem?",
       "VocabularyTitle": "Přejmenovat slovník?",

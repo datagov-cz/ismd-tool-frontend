@@ -16,6 +16,7 @@ const eslintConfig = defineConfig([
     'build/**',
     'next-env.d.ts',
     'src/api/generated.ts',
+    '.github/modernize/.runtime/**',
   ]),
   {
     plugins: {

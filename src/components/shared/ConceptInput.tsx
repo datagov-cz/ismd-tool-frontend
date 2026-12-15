@@ -59,6 +59,9 @@ export const ConceptInput = ({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const t = useTranslations('ConceptDetail.Main');
+  const tSearch = useTranslations('Search');
+  const searchQuery = query.trim();
+  const canSearch = searchQuery.length >= MIN_SEARCH_QUERY_LENGTH;
 
   const isActive = useActiveAnchor(anchor);
 
@@ -83,17 +86,17 @@ export const ConceptInput = ({
 
   const { data, isLoading, isFetchingNextPage, fetchNextPage, hasNextPage } =
     useInfiniteQuery({
-      queryKey: ['concept-input-search', query, searchType, searchSource],
+      queryKey: ['concept-input-search', searchQuery, searchType, searchSource],
       queryFn: ({ pageParam }) =>
         searchRequest({
-          q: query,
+          q: searchQuery,
           type: searchType,
           source: searchSource,
           offset: pageParam,
           limit: LIMIT,
         }),
       initialPageParam: 0,
-      enabled: query.trim().length >= MIN_SEARCH_QUERY_LENGTH,
+      enabled: canSearch,
       getNextPageParam: (lastPage, allPages) => {
         const lastCount = lastPage.data?.results?.length ?? 0;
         if (lastCount < LIMIT) return undefined;
@@ -231,9 +234,9 @@ export const ConceptInput = ({
                     nonFloatingDropDown ? 'relative' : 'absolute',
                   )}
                 >
-                  {query.trim().length < MIN_SEARCH_QUERY_LENGTH ? (
+                  {!canSearch ? (
                     <div className="p-4 text-status-error-600 text-sm text-center">
-                      {t('ShortQuery', { min: MIN_SEARCH_QUERY_LENGTH })}
+                      {tSearch('ShortQuery', { min: MIN_SEARCH_QUERY_LENGTH })}
                     </div>
                   ) : isLoading ? (
                     <div className="flex items-center justify-center p-4 text-foreground-muted text-sm gap-2">
