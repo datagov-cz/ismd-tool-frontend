@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 import { FileNode, SearchMatchType } from '@/lib/appTypes';
 import { fetchApi } from '@/lib/basePath';
@@ -57,34 +58,33 @@ export function useHintSearch(query: string) {
   return matches;
 }
 
-export function useHintFile(path: string | null) {
-  const [content, setContent] = useState('');
+export function useHintFile(path: string) {
+  const cacheKey = `cached-hint-file-${path}`;
 
-  useEffect(() => {
-    if (!path) return;
+  return useQuery({
+    queryKey: ['hint-file', path],
+    staleTime: 0,
+    retry: false,
+    networkMode: 'always',
+    initialData: () => localStorage.getItem(cacheKey) ?? undefined,
+    queryFn: async ({ signal }) => {
+      const response = await fetchApi(
+        `/api/hint-file?filePath=${encodeURIComponent(path)}`,
+        { signal },
+      );
+      if (!response.ok) throw new Error('Unable to load hint file');
 
-    setContent('');
+      const { content }: { content: unknown } = await response.json();
+      if (typeof content !== 'string') {
+        throw new Error('Hint file response has no content');
+      }
 
-    const cacheKey = `cached-hint-file-${path}`;
-    const cached = localStorage.getItem(cacheKey);
-    if (cached) setContent(cached);
-
-    fetchApi(`/api/hint-file?filePath=${encodeURIComponent(path)}`)
-      .then((r) => {
-        if (!r.ok) throw new Error('Unable to load hint file');
-        return r.json();
-      })
-      .then((data: { content: string }) => {
-        if (typeof data.content !== 'string') {
-          throw new Error('Hint file response has no content');
-        }
-        setContent(data.content);
-        localStorage.setItem(cacheKey, data.content);
-      })
-      .catch(() => {
-        if (cached) setContent(cached);
-      });
-  }, [path]);
-
-  return content;
+      try {
+        localStorage.setItem(cacheKey, content);
+      } catch {
+        // The article is still available when the offline cache is full.
+      }
+      return content;
+    },
+  });
 }

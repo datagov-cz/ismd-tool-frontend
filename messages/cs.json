@@ -53,6 +53,8 @@
       "SelectFile": "Vyberte soubor pro zobrazení jeho obsahu",
       "SearchPlaceholder": "Hledat v nápovědě...",
       "Loading": "Načítání…",
+      "Empty": "K tomuto tématu zatím není k dispozici žádný text.",
+      "LoadError": "Téma se nepodařilo načíst. Zkuste ho otevřít znovu.",
       "Recommended": "Doporučené pro tuto stránku",
       "All": "Všechna témata",
       "EnterSearch": "Zadejte hledaný výraz…",
