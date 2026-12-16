@@ -7,7 +7,7 @@ import { HintboxShell } from './components/HintBoxShell';
 import { DetailPanel } from './components/panels/DetailPanel';
 import { HomePanel } from './components/panels/HomePanel';
 import { SearchPanel } from './components/panels/SearchPanel';
-import { useHintFile, useHintSearch, useHintTree } from './hooks/useHintData';
+import { useHintSearch, useHintTree } from './hooks/useHintData';
 import { useHintNav } from './hooks/useHintNav';
 import { titleFromPath } from './utils';
 
@@ -24,7 +24,6 @@ export const HintSidebox = () => {
   const tree = useHintTree();
   const nav = useHintNav();
   const matches = useHintSearch(nav.searchQuery);
-  const fileContent = useHintFile(nav.selectedFilePath);
 
   const handleClose = () => {
     setIsHintboxOpen(false);
@@ -58,7 +57,9 @@ export const HintSidebox = () => {
             onFileSelect={handleFileSelect}
           />
         )}
-        {nav.panel === 'detail' && <DetailPanel content={fileContent} />}
+        {nav.panel === 'detail' && nav.selectedFilePath && (
+          <DetailPanel path={nav.selectedFilePath} />
+        )}
       </div>
     </HintboxShell>
   );

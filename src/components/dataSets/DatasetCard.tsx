@@ -32,7 +32,7 @@ const TruncatedText = ({ text }: { text: string }) => {
             e.stopPropagation();
             setExpanded((v) => !v);
           }}
-          className="ml-1 text-blue-button-active hover:underline text-xs font-medium shrink-0"
+          className="ml-1 text-accent hover:underline text-xs font-medium shrink-0"
         >
           {expanded ? t('ShowLess') : t('ShowMore')}
         </button>
@@ -51,10 +51,10 @@ export const DatasetCard = ({ iri, název, popis }: DictionaryCardProps) => {
   const displayedText = getPreferredTranslation(popis);
 
   return (
-    <div className="rounded-xl border border-gray-border/50 overflow-hidden shadow-subtle flex flex-col">
+    <div className="rounded-xl border border-border-default overflow-hidden shadow-subtle flex flex-col">
       <Link
         href={`/dataset/detail?iri=${iri}`}
-        className="grow px-3 py-2 flex gap-2 transition-shadow duration-200 hover:shadow-md cursor-pointer bg-white dark:bg-dark-bg text-black dark:text-white"
+        className="grow px-3 py-2 flex gap-2 transition-shadow duration-200 hover:shadow-md cursor-pointer bg-surface text-foreground"
       >
         <GovIcon
           name="database"
@@ -64,7 +64,7 @@ export const DatasetCard = ({ iri, název, popis }: DictionaryCardProps) => {
           className="mt-0.5!"
         />
         <span>
-          <p className="font-medium text-blue-primary text-[16px]">
+          <p className="font-medium text-accent text-[16px]">
             {displayedTitle}
           </p>
           {displayedText && <TruncatedText text={displayedText} />}
