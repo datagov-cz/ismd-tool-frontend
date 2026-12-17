@@ -8,14 +8,25 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useDebounceValue } from 'usehooks-ts';
 
-import { search, SearchType } from '@/api/generated';
+import { search } from '@/api/generated';
 import { MIN_SEARCH_QUERY_LENGTH } from '@/lib/constants';
-import { Concept, getConceptId } from '../../model/concept';
+import { Concept, getConceptId, getConceptKind } from '../../model/concept';
 
 import { DiagramPickerConcept } from './DiagramConceptPicker';
 import { FilterCheckbox } from './FilterCheckbox';
 
 const SEARCH_LIMIT = 20;
+type SearchKind = 'CLASS' | 'RELATIONSHIP';
+const SEARCH_KINDS: SearchKind[] = ['CLASS', 'RELATIONSHIP'];
+
+const matchesKind = (concept: Concept, selectedKind: SearchKind | null) => {
+  const kind = getConceptKind(concept);
+  if (kind === 'vlastnost') return false;
+  return (
+    !selectedKind ||
+    (kind === 'trida' ? 'CLASS' : 'RELATIONSHIP') === selectedKind
+  );
+};
 
 export const ConceptPickerSearch = ({
   conceptsInDiagram,
@@ -29,7 +40,8 @@ export const ConceptPickerSearch = ({
   onActiveConceptClick: (_conceptId: string) => void;
 }) => {
   const t = useTranslations('DictionaryDiagram.Picker');
-  const [selectedKind, setSelectedKind] = useState<SearchType | null>(null);
+  const [selectedKind, setSelectedKind] = useState<SearchKind | null>(null);
+  const kinds = selectedKind ? [selectedKind] : SEARCH_KINDS;
   const [query, setQuery] = useState('');
   const [debouncedQuery] = useDebounceValue(query, 300);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -37,42 +49,48 @@ export const ConceptPickerSearch = ({
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery({
-      queryKey: ['diagram-concept-picker-search', debouncedQuery, selectedKind],
-      queryFn: ({ pageParam }) =>
-        search({
-          q: debouncedQuery,
-          type: selectedKind ?? 'CONCEPT',
-          limit: SEARCH_LIMIT,
-          offset: pageParam,
-        }),
-      initialPageParam: 0,
+      queryKey: ['diagram-concept-picker-search', debouncedQuery, kinds],
+      initialPageParam: { kinds, offset: 0 },
       enabled: debouncedQuery.trim().length >= MIN_SEARCH_QUERY_LENGTH,
-      getNextPageParam: (lastPage, allPages) => {
-        const lastCount = lastPage.data?.results?.length ?? 0;
-        if (lastCount < SEARCH_LIMIT) return undefined;
-
-        return allPages.reduce(
-          (count, page) => count + (page.data?.results?.length ?? 0),
-          0,
-        );
+      queryFn: ({ pageParam, signal }) =>
+        Promise.all(
+          pageParam.kinds.map(async (type) => {
+            const response = await search(
+              {
+                q: debouncedQuery,
+                type,
+                limit: SEARCH_LIMIT,
+                offset: pageParam.offset,
+              },
+              undefined,
+              signal,
+            );
+            return { type, results: response.data?.results ?? [] };
+          }),
+        ),
+      getNextPageParam: (lastPage, _pages, { offset }) => {
+        // The API accepts one type per request. Only page types with more results.
+        const nextKinds = lastPage
+          .filter(({ results }) => results.length === SEARCH_LIMIT)
+          .map(({ type }) => type);
+        return nextKinds.length
+          ? { kinds: nextKinds, offset: offset + SEARCH_LIMIT }
+          : undefined;
       },
     });
 
-  const searchResults = useMemo(
-    () => data?.pages.flatMap((page) => page.data?.results ?? []) ?? [],
-    [data],
-  );
   const searchConcepts = useMemo(
     () =>
-      searchResults.map(
-        (item): Concept => ({
+      data?.pages
+        .flatMap((page) => page.flatMap(({ results }) => results))
+        .map((item): Concept => ({
           iri: item.iri,
           slug: item.slug,
           název: item.label ? { cs: item.label } : undefined,
           metadata: item,
-        }),
-      ),
-    [searchResults],
+        }))
+        .filter((concept) => matchesKind(concept, selectedKind)) ?? [],
+    [data, selectedKind],
   );
 
   const sentinelRef = useCallback(
@@ -95,10 +113,12 @@ export const ConceptPickerSearch = ({
 
   const resultConcepts = useMemo(() => {
     const conceptsById = new Map(
-      [...conceptsInDiagram, ...searchConcepts].map((concept) => [
-        getConceptId(concept),
-        concept,
-      ]),
+      [
+        ...conceptsInDiagram.filter((concept) =>
+          matchesKind(concept, selectedKind),
+        ),
+        ...searchConcepts,
+      ].map((concept) => [getConceptId(concept), concept]),
     );
 
     return Array.from(conceptsById.values()).sort((a, b) => {
@@ -112,7 +132,13 @@ export const ConceptPickerSearch = ({
         Number(selectedConceptIds.has(getConceptId(a)))
       );
     });
-  }, [activeConceptIds, conceptsInDiagram, searchConcepts, selectedConceptIds]);
+  }, [
+    activeConceptIds,
+    conceptsInDiagram,
+    searchConcepts,
+    selectedConceptIds,
+    selectedKind,
+  ]);
 
   return (
     <div>
@@ -132,11 +158,6 @@ export const ConceptPickerSearch = ({
           label={t('Classes')}
           checked={selectedKind === 'CLASS'}
           onToggle={(checked) => setSelectedKind(checked ? 'CLASS' : null)}
-        />
-        <FilterCheckbox
-          label={t('Properties')}
-          checked={selectedKind === 'PROPERTY'}
-          onToggle={(checked) => setSelectedKind(checked ? 'PROPERTY' : null)}
         />
         <FilterCheckbox
           label={t('Relationships')}
@@ -178,7 +199,7 @@ export const ConceptPickerSearch = ({
             />
           ))}
 
-        {data?.pages[0]?.data?.returnedCount === 0 && (
+        {data && !hasNextPage && searchConcepts.length === 0 && (
           <span className="text-xs text-card-description py-2">
             {t('NoMatches')}
           </span>

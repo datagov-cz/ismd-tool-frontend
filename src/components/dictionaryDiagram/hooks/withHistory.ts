@@ -18,7 +18,7 @@ type Decision = { commit: boolean; inDrag: boolean };
 function decide(action: HistoryAction, inDrag: boolean): Decision {
   switch (action.type) {
     case 'nodesChange': {
-      const { changes } = action;
+      const changes = action.changes.toArray();
 
       if (changes.some((c) => c.type === 'position')) {
         const moving = changes.some(
@@ -38,7 +38,7 @@ function decide(action: HistoryAction, inDrag: boolean): Decision {
 
     case 'edgesChange':
       return {
-        commit: action.changes.some((c) => c.type !== 'select'),
+        commit: action.changes.toArray().some((c) => c.type !== 'select'),
         inDrag,
       };
 

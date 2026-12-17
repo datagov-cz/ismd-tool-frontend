@@ -4,14 +4,19 @@ import { GovButton, GovIcon } from '@gov-design-system-ce/react';
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
 
-import { SearchResponseDto, SearchSource, SearchType } from '@/api/generated';
+import { SearchSource, SearchType } from '@/api/generated';
 import { MIN_SEARCH_QUERY_LENGTH } from '@/lib/constants';
 import { CircularLoader } from '../shared/CircularLoader';
 
 import { SearchResultColumn } from './SearchResultColumn';
 
+const COLUMN_TYPES = [
+  SearchType.ONTOLOGY,
+  SearchType.CONCEPT,
+  SearchType.DIAGRAM,
+] as const;
+
 type Props = {
-  data?: SearchResponseDto;
   type?: SearchType;
   source?: SearchSource;
   query: string;
@@ -20,7 +25,6 @@ type Props = {
 };
 
 export const SearchResultsPopover = ({
-  data,
   query,
   onClose,
   type,
@@ -47,16 +51,10 @@ export const SearchResultsPopover = ({
     );
   }
 
-  const ontologies = data?.results?.filter((r) => r.type === 'ONTOLOGY') ?? [];
-  const concepts = data?.results?.filter((r) => r.type === 'CONCEPT') ?? [];
-  const diagrams = data?.results?.filter((r) => r.type === 'DIAGRAM') ?? [];
-
   const handleDetailSearch = (searchType?: SearchType) =>
     `${base}/search?q=${encodeURIComponent(query)}${searchType ? `&type=${searchType}` : ''}${source ? `&source=${source}` : ''}`;
 
-  const showOntologies = !type || type === SearchType.ONTOLOGY;
-  const showConcepts = !type || type === SearchType.CONCEPT;
-  const showDiagrams = !type || type === SearchType.DIAGRAM;
+  const columns = COLUMN_TYPES.filter((column) => !type || column === type);
 
   return (
     <div className="absolute top-full left-0 right-0 z-50 mt-1 bg-surface border border-border-default rounded-lg shadow-lg">
@@ -66,50 +64,16 @@ export const SearchResultsPopover = ({
           type ? 'grid-cols-1' : 'grid-cols-3',
         )}
       >
-        {showOntologies && (
+        {columns.map((column) => (
           <SearchResultColumn
-            type={SearchType.ONTOLOGY}
-            items={ontologies}
-            remaining={
-              ontologies.length > 0 && data?.totalOntologies
-                ? data?.totalOntologies - ontologies.length
-                : undefined
-            }
-            moreHref={handleDetailSearch(SearchType.ONTOLOGY)}
+            key={column}
+            type={column}
+            source={source}
+            moreHref={handleDetailSearch(column)}
             query={query}
             onClose={onClose}
           />
-        )}
-
-        {showConcepts && (
-          <SearchResultColumn
-            type={SearchType.CONCEPT}
-            items={concepts}
-            remaining={
-              concepts.length > 0 && data?.totalConcepts
-                ? data?.totalConcepts - concepts.length
-                : undefined
-            }
-            moreHref={handleDetailSearch(SearchType.CONCEPT)}
-            query={query}
-            onClose={onClose}
-          />
-        )}
-
-        {showDiagrams && (
-          <SearchResultColumn
-            type={SearchType.DIAGRAM}
-            items={diagrams}
-            remaining={
-              diagrams.length > 0 && data?.totalDiagrams
-                ? data.totalDiagrams - diagrams.length
-                : undefined
-            }
-            moreHref={handleDetailSearch(SearchType.DIAGRAM)}
-            query={query}
-            onClose={onClose}
-          />
-        )}
+        ))}
       </div>
 
       <div className="border-t border-border-default py-3 flex justify-center">

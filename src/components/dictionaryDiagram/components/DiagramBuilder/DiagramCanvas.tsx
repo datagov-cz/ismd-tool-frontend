@@ -14,12 +14,12 @@ import {
   BackgroundVariant,
   ControlButton,
   Controls,
-  type EdgeChange,
+  type EdgeChangeset,
   MiniMap,
-  type NodeChange,
+  type NodeChangeset,
   ReactFlow,
   useReactFlow,
-  useStore,
+  useViewportStore,
 } from '@xyflow/react';
 import { toPng, toSvg } from 'html-to-image';
 import { useTranslations } from 'next-intl';
@@ -213,9 +213,11 @@ export const DiagramCanvas = ({
   const [showFullLabels, setShowFullLabels] = useState(false);
   const [minimumZoomWarningDismissed, setMinimumZoomWarningDismissed] =
     useState(false);
-  const [viewportX, viewportY, zoom] = useStore((state) => state.transform);
-  const viewportWidth = useStore((state) => state.width);
-  const viewportHeight = useStore((state) => state.height);
+  const [viewportX, viewportY, zoom] = useViewportStore(
+    (state) => state.transform,
+  );
+  const viewportWidth = useViewportStore((state) => state.width);
+  const viewportHeight = useViewportStore((state) => state.height);
   const [storedFocusedNodeIds, setFocusedNodeIds] = useState<Set<string>>(
     () => new Set(),
   );
@@ -248,7 +250,11 @@ export const DiagramCanvas = ({
     });
   }, []);
 
-  const { onDrop, onDragOver } = useConceptDrop(dispatch, concepts);
+  const { onDrop, onDragOver } = useConceptDrop(
+    dispatch,
+    concepts,
+    canEditDiagram,
+  );
 
   const {
     chooser,
@@ -509,13 +515,13 @@ export const DiagramCanvas = ({
   useKeyboardShortcuts(dispatch, canEditDiagram);
 
   const onNodesChange = useCallback(
-    (changes: NodeChange<ConceptFlowNode>[]) =>
+    (changes: NodeChangeset<ConceptFlowNode>) =>
       canEditDiagram && dispatch({ type: 'nodesChange', changes }),
     [canEditDiagram, dispatch],
   );
 
   const onEdgesChange = useCallback(
-    (changes: EdgeChange<ConceptFlowEdge>[]) =>
+    (changes: EdgeChangeset<ConceptFlowEdge>) =>
       canEditDiagram && dispatch({ type: 'edgesChange', changes }),
     [canEditDiagram, dispatch],
   );
@@ -681,7 +687,7 @@ export const DiagramCanvas = ({
                 }}
                 fitView
                 minZoom={MIN_ZOOM}
-                colorMode={isDarkMode ? 'dark' : 'light'}
+                forceColorMode={isDarkMode ? 'dark' : 'light'}
                 style={
                   isDarkMode
                     ? ({

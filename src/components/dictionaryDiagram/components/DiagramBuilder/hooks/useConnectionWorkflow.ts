@@ -1,5 +1,5 @@
 import { Dispatch, RefObject, useCallback, useMemo, useState } from 'react';
-import { Connection, type OnReconnect } from '@xyflow/react';
+import { Connection, EdgeChangeset, type OnReconnect } from '@xyflow/react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'react-toastify';
 
@@ -199,7 +199,9 @@ export const useConnectionWorkflow = ({
 
     dispatch({
       type: 'edgesChange',
-      changes: [{ id: chooser.edgeId, type: 'remove' }],
+      changes: new EdgeChangeset<ConceptFlowEdge>([
+        { id: chooser.edgeId, type: 'remove' },
+      ]),
     });
     closeChooser();
   }, [chooser, closeChooser, dispatch]);
