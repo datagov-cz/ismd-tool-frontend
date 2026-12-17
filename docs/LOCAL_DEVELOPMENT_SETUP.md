@@ -53,15 +53,6 @@ curl -fsS http://localhost:8080/popisujeme/auth/realms/ismd/.well-known/openid-c
 
 Verify that the discovery document's `issuer` matches `KEYCLOAK_ISSUER` exactly and that the client accepts `http://localhost:3000/popisujeme/api/auth/callback/keycloak`.
 
-### B. Local frontend with deployed DEV services
-
-```dotenv
-KEYCLOAK_ISSUER=https://oha03.dia.gov.cz/popisujeme/auth/realms/ismd
-BE_URL=https://oha03.dia.gov.cz/popisujeme/be
-```
-
-The public DEV client accepts localhost redirects and web origins. The DEV gateway strips the extra `/be` prefix before forwarding to the backend. TEST and PROD keep their backends internal and do not accept localhost callbacks. Keep `NEXTAUTH_URL` on localhost. Any edits in this mode write to shared DEV data.
-
 ## Start the frontend
 
 ```bash
