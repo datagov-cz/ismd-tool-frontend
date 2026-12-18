@@ -37,21 +37,34 @@ NEXT_PUBLIC_DISABLE_SW=1
 
 ### A. Local backend and Keycloak
 
-First start the Tool backend and its dependencies. Use the issuer advertised by your Keycloak realm. A setup with Keycloak mounted under `/popisujeme/auth` uses the following values.
+Start the Tool backend and its dependencies. When using the backend repository’s default Docker Compose configuration, set these values in `.env.local`.
 
 ```dotenv
 BE_URL=http://127.0.0.1:8081/popisujeme
-KEYCLOAK_ISSUER=http://localhost:8080/popisujeme/auth/realms/ismd
+KEYCLOAK_ISSUER=http://localhost:8080/realms/ismd
 ```
 
-If Keycloak serves the realm at the root, use `http://localhost:8080/realms/ismd`. Both the browser and the Next.js process need to reach this issuer. For a host backend reached from Docker Desktop, use `host.docker.internal` in `BE_URL`. Check the two services independently.
+Both the browser and the Next.js process need to reach this issuer. For a host backend reached from Docker Desktop, use `host.docker.internal` in `BE_URL`. Check the two services independently.
 
 ```bash
 curl -fsS http://127.0.0.1:8081/popisujeme/v3/api-docs -o /dev/null
-curl -fsS http://localhost:8080/popisujeme/auth/realms/ismd/.well-known/openid-configuration
+curl -fsS http://localhost:8080/realms/ismd/.well-known/openid-configuration
 ```
 
 Verify that the discovery document's `issuer` matches `KEYCLOAK_ISSUER` exactly and that the client accepts `http://localhost:3000/popisujeme/api/auth/callback/keycloak`.
+
+### B. Local frontend with deployed DEV services
+
+Use this mode to run only the frontend locally. In `.env.local`, keep the common settings above, including the localhost `NEXTAUTH_URL`, and set the following values instead of the ones in mode A.
+
+```dotenv
+BE_URL=https://oha03.dia.gov.cz/popisujeme/be
+KEYCLOAK_ISSUER=https://oha03.dia.gov.cz/popisujeme/auth/realms/ismd
+```
+
+Keep the `/be` suffix in `BE_URL`. The DEV gateway removes it before forwarding requests to the backend.
+
+**Changes you save in mode B affect shared DEV data.** Switch to mode A for isolated testing.
 
 ## Start the frontend
 
