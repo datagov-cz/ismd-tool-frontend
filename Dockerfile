@@ -46,6 +46,7 @@ COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY --from=build /app/next.config.ts ./
 COPY --from=build /app/messages ./messages
+COPY --from=build /app/src/i18n ./src/i18n
 # Hint and blog API routes read these markdown/MDX files from disk at runtime
 # via process.cwd()/src/app/{hints,blogs}, so the source content must ship in
 # the image.
