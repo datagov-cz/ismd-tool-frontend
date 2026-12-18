@@ -20,7 +20,9 @@ export const getStaleDiagramItems = (
       ? [
           {
             id: getConceptId(node.data.concept),
-            conceptIri: getConceptIri(node.data.concept),
+            conceptIri: node.data.readOnly
+              ? undefined
+              : getConceptIri(node.data.concept),
             label:
               getConceptLabel(node.data.concept) ??
               getConceptId(node.data.concept),
@@ -33,7 +35,9 @@ export const getStaleDiagramItems = (
         ? [
             {
               id: getConceptId(property),
-              conceptIri: getConceptIri(property),
+              conceptIri: property.referenceOnly
+                ? undefined
+                : getConceptIri(property),
               label: getConceptLabel(property) ?? getConceptId(property),
               type: 'Property' as const,
             },

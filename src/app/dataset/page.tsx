@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: 'Datové sady | ISMD' };
 
 const DatasetsList = async () => {
   return (
-    <div className="w-full bg-primary-subtlest px-5">
+    <div className="w-full bg-surface-form dark:bg-surface-page px-5">
       <DatasetsListWrapper />
     </div>
   );

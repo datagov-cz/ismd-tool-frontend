@@ -1,12 +1,10 @@
 import {
   addEdge,
-  applyEdgeChanges,
-  applyNodeChanges,
   type Connection,
   type Edge,
-  type EdgeChange,
+  type EdgeChangeset,
   type Node,
-  type NodeChange,
+  type NodeChangeset,
   type XYPosition,
 } from '@xyflow/react';
 
@@ -15,6 +13,8 @@ import {
   DiagramEdgeDataEdgeKind,
   type DiagramLayoutDto,
   type DiagramLayoutOverlay,
+  type DiagramPropertyRow,
+  type ResolveConceptsResponseResolved,
 } from '@/api/generated';
 
 import {
@@ -27,9 +27,15 @@ import {
   getLabelFromConceptIri,
 } from './concept';
 
+/** A foreign property is a row in the layout only. Its domain belongs to another vocabulary. */
+export type DiagramProperty = Concept & {
+  referenceOnly?: boolean;
+  unavailable?: boolean;
+};
+
 export type ConceptNodeData = {
   concept: Concept;
-  vlastnosti: Concept[];
+  vlastnosti: DiagramProperty[];
   /** IRIs of the properties removed from this class; their domain stays this class. */
   hiddenVlastnosti?: string[];
   readOnly?: boolean;
@@ -85,8 +91,8 @@ export const initialDiagramState: DiagramState = {
 };
 
 export type DiagramAction =
-  | { type: 'nodesChange'; changes: NodeChange<ConceptFlowNode>[] }
-  | { type: 'edgesChange'; changes: EdgeChange<ConceptFlowEdge>[] }
+  | { type: 'nodesChange'; changes: NodeChangeset<ConceptFlowNode> }
+  | { type: 'edgesChange'; changes: EdgeChangeset<ConceptFlowEdge> }
   | { type: 'removeNode'; nodeId: string }
   | {
       type: 'connect';
@@ -117,7 +123,7 @@ export type DiagramAction =
       type: 'init';
       concepts: Concept[];
       diagram?: DiagramDto;
-      foreignOntologyNames?: Record<string, string>;
+      foreignConcepts?: ResolveConceptsResponseResolved;
     }
   | { type: 'applyLayout'; positions: Record<string, XYPosition> }
   | {
@@ -136,7 +142,12 @@ export type DiagramAction =
       nodeId: string;
       collapsed: boolean;
     }
-  | { type: 'assignVlastnost'; targetNodeId: string; vlastnost: Concept }
+  | {
+      type: 'assignVlastnost';
+      targetNodeId: string;
+      propertyIri: string;
+      allConcepts: Concept[];
+    }
   | {
       type: 'removeVlastnost';
       targetNodeId: string;
@@ -332,10 +343,34 @@ export const buildDiagramLayoutDto = (
   };
 };
 
+// A pending edit belongs to this vocabulary even if the property has since been deleted.
+const isReferenceRow = (row: DiagramPropertyRow, local: boolean) =>
+  !!row.iri && !local && !row.hasPendingEdits && !row.pendingEdit;
+
+export const getDiagramReferenceIris = (
+  diagram: DiagramDto,
+  concepts: Concept[],
+) => {
+  const localIris = new Set(concepts.map(getConceptIri));
+  const iris = new Set<string>();
+  for (const node of diagram.nodes ?? []) {
+    if (node.data?.readOnly) {
+      const iri = node.data.iri ?? node.id?.replace(/^iri:/, '');
+      if (iri) iris.add(iri);
+    }
+    for (const row of node.data?.properties ?? []) {
+      if (row.iri && isReferenceRow(row, localIris.has(row.iri))) {
+        iris.add(row.iri);
+      }
+    }
+  }
+  return [...iris].sort();
+};
+
 export const buildPersistedDiagram = (
   concepts: Concept[],
   diagram: DiagramDto,
-  foreignOntologyNames: Record<string, string> = {},
+  foreignConcepts?: ResolveConceptsResponseResolved,
 ): DiagramState => {
   const conceptsById = new Map<string, Concept>();
 
@@ -412,30 +447,48 @@ export const buildPersistedDiagram = (
             const propertyId = propertyIri ?? savedProperty.slug;
             if (!propertyId || assignedProperties.has(propertyId)) return [];
 
+            // A slug can occur in two vocabularies. Prefer the exact IRI whenever present.
+            const localProperty = conceptsById.get(propertyId);
+            const referenceOnly = isReferenceRow(
+              savedProperty,
+              !!localProperty,
+            );
+            // The diagram endpoint marks rows outside the local graph as stale.
+            // Only a successful reference lookup can restore their live label.
+            const reference = referenceOnly
+              ? foreignConcepts?.[propertyId]
+              : undefined;
+            const unavailable =
+              referenceOnly && (!foreignConcepts || savedProperty.unavailable);
+            const names = reference?.conceptName ?? savedProperty.label;
+            const label = names?.cs ?? (names && Object.values(names)[0]);
+            const slug = reference?.conceptSlug ?? savedProperty.slug;
             const resolvedProperty =
-              (propertyIri ? conceptsById.get(propertyIri) : undefined) ??
-              (savedProperty.slug
-                ? conceptsById.get(savedProperty.slug)
-                : undefined) ??
+              localProperty ??
               ({
                 iri: propertyIri,
-                slug: savedProperty.slug,
-                název: savedProperty.label,
+                slug,
+                název: label ? { cs: label } : names,
                 metadata: {
                   iri: propertyIri,
-                  slug: savedProperty.slug,
-                  label: savedProperty.label?.cs,
+                  slug,
+                  label,
+                  ontologyLabel: reference?.ontologyName,
                   conceptType: 'VLASTNOST',
                 },
               } as Concept);
             const property = withDiagramState(
               resolvedProperty,
               propertyIri,
-              savedProperty.stale,
+              reference || unavailable ? false : savedProperty.stale,
             );
 
             assignedProperties.add(getConceptId(property));
-            return [property];
+            return [
+              referenceOnly
+                ? { ...property, referenceOnly, unavailable }
+                : property,
+            ];
           })
         : concepts.filter(
             (candidate) =>
@@ -446,6 +499,7 @@ export const buildPersistedDiagram = (
       vlastnosti.forEach((property) =>
         assignedProperties.add(getConceptId(property)),
       );
+      const names = foreignConcepts?.[savedConceptIri]?.ontologyName;
       return [
         {
           id: nodeId,
@@ -458,9 +512,8 @@ export const buildPersistedDiagram = (
             hiddenVlastnosti: savedNode.hiddenProperties ?? [],
             readOnly: savedNode.data?.readOnly,
             propertiesCollapsed: savedNode.collapsed ?? true,
-            foreignOntologyName: savedConceptIri
-              ? foreignOntologyNames[savedConceptIri]
-              : undefined,
+            foreignOntologyName:
+              names?.cs ?? (names && Object.values(names)[0]),
           },
         },
       ];
@@ -781,7 +834,7 @@ export const diagramReducer = (
 ): DiagramState => {
   switch (action.type) {
     case 'nodesChange':
-      return { ...state, nodes: applyNodeChanges(action.changes, state.nodes) };
+      return { ...state, nodes: action.changes.applyTo(state.nodes) };
 
     case 'removeNode': {
       if (!state.nodes.some((node) => node.id === action.nodeId)) return state;
@@ -799,11 +852,10 @@ export const diagramReducer = (
     case 'edgesChange':
       return {
         ...state,
-        edges: applyEdgeChanges(action.changes, state.edges),
+        edges: action.changes.applyTo(state.edges),
         removedOverlays: addRemovedOverlays(
           state.removedOverlays,
-          action.changes.flatMap((change) => {
-            if (change.type !== 'remove') return [];
+          action.changes.getByType('remove').flatMap((change) => {
             const edge = state.edges.find((item) => item.id === change.id);
             return edge ? [getRemovedEdgeOverlay(edge, state.nodes)] : [];
           }),
@@ -1067,7 +1119,7 @@ export const diagramReducer = (
         ? buildPersistedDiagram(
             action.concepts,
             action.diagram,
-            action.foreignOntologyNames,
+            action.foreignConcepts,
           )
         : buildDefaultDiagram(action.concepts);
 
@@ -1085,6 +1137,7 @@ export const diagramReducer = (
       };
 
     case 'placeTrida': {
+      if (getConceptKind(action.concept) !== 'trida') return state;
       const tridaId = getConceptId(action.concept);
       if (state.nodes.some((n) => getConceptId(n.data.concept) === tridaId)) {
         return state;
@@ -1176,7 +1229,14 @@ export const diagramReducer = (
     }
 
     case 'assignVlastnost': {
-      const vlId = getConceptId(action.vlastnost);
+      const { propertyIri } = action;
+      const property = action.allConcepts.find(
+        (concept) =>
+          getConceptIri(concept) === propertyIri &&
+          getConceptKind(concept) === 'vlastnost',
+      );
+      if (!property) return state;
+
       const targetNode = state.nodes.find(
         (node) => node.id === action.targetNodeId,
       );
@@ -1184,20 +1244,20 @@ export const diagramReducer = (
         !targetNode ||
         targetNode.data.readOnly ||
         targetNode.data.vlastnosti.some(
-          (vlastnost) => getConceptId(vlastnost) === vlId,
+          (vlastnost) => getConceptId(vlastnost) === propertyIri,
         )
       ) {
         return state;
       }
 
-      const propertyIri = getConceptIri(action.vlastnost);
       const nodes = state.nodes.map((node) => {
         if (node.id === action.targetNodeId) {
           return {
             ...node,
             data: {
               ...node.data,
-              vlastnosti: [...node.data.vlastnosti, action.vlastnost],
+              vlastnosti: [...node.data.vlastnosti, property],
+              propertiesCollapsed: false,
               // Dropping a property on a class that hid it shows it there again.
               hiddenVlastnosti: (node.data.hiddenVlastnosti ?? []).filter(
                 (iri) => iri !== propertyIri,
@@ -1206,13 +1266,13 @@ export const diagramReducer = (
           };
         }
 
-        if (node.data.vlastnosti.some((v) => getConceptId(v) === vlId)) {
+        if (node.data.vlastnosti.some((v) => getConceptId(v) === propertyIri)) {
           return {
             ...node,
             data: {
               ...node.data,
               vlastnosti: node.data.vlastnosti.filter(
-                (v) => getConceptId(v) !== vlId,
+                (v) => getConceptId(v) !== propertyIri,
               ),
             },
           };
@@ -1223,12 +1283,12 @@ export const diagramReducer = (
 
       const domain = getConceptIri(targetNode.data.concept);
       // Back on its live domain there is nothing to stage, only an earlier move to discard.
-      const backHome = domain === getDefinicniObor(action.vlastnost);
+      const backHome = domain === getDefinicniObor(property);
       return {
         ...state,
         nodes,
         removedOverlays: addRemovedOverlays(state.removedOverlays, [
-          propertyIri && domain
+          domain
             ? backHome
               ? { conceptIri: propertyIri }
               : { conceptIri: propertyIri, domain }
@@ -1251,7 +1311,10 @@ export const diagramReducer = (
       const removedPropertyIri = getConceptIri(removedProperty);
       const classIri = getConceptIri(targetNode.data.concept);
       // A live row is hidden on this class; a stale one simply leaves the last-rendered list.
-      const hides = !removedProperty.stale && !!removedPropertyIri;
+      const hides =
+        !removedProperty.referenceOnly &&
+        !removedProperty.stale &&
+        !!removedPropertyIri;
       const nodes = state.nodes.map((node) =>
         node.id === action.targetNodeId
           ? {
@@ -1278,6 +1341,7 @@ export const diagramReducer = (
       // A live row sits outside its live domain only because a domain move was staged onto this class;
       // removing it discards that move. A row on its live domain has nothing staged to discard.
       const discards =
+        !removedProperty.referenceOnly &&
         !!removedPropertyIri &&
         (removedProperty.stale ||
           getDefinicniObor(removedProperty) !== classIri);

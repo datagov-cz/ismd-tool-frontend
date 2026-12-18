@@ -13,7 +13,6 @@ import {
   FieldArray,
   FieldPath,
   FieldValues,
-  get,
   useFieldArray,
   useFormContext,
   useWatch,
@@ -56,11 +55,7 @@ export const LanguageInput = <T extends FieldValues>({
   layout = 'grid',
   maxLength,
 }: Props<T>) => {
-  const {
-    control,
-    register,
-    formState: { errors },
-  } = useFormContext<T>();
+  const { control, register, getFieldState, formState } = useFormContext<T>();
 
   const isActive = useActiveAnchor(anchor);
 
@@ -77,7 +72,10 @@ export const LanguageInput = <T extends FieldValues>({
   const remainingLanguages = availableLanguages.filter(
     (lang) => !usedTags.includes(lang),
   );
-  const languageErrors = get(errors, name);
+  const { error: languageErrors } = getFieldState(
+    name as FieldPath<T>,
+    formState,
+  );
   const errorMessage =
     languageErrors?.message ??
     languageErrors?.root?.message ??
@@ -133,7 +131,7 @@ export const LanguageInput = <T extends FieldValues>({
                       {...register(fieldPath)}
                       placeholder={placeholder}
                       autoComplete="off"
-                      className="[&input]:border-0! flex-1 [&_span]:pr-14!"
+                      className="[&_textarea]:border-0! flex-1 [&_span]:pr-14!"
                       rows={4}
                     />
                   ) : (
@@ -142,7 +140,7 @@ export const LanguageInput = <T extends FieldValues>({
                       placeholder={placeholder}
                       autoComplete="off"
                       invalid={isTooLong}
-                      className="[&input]:border-0! flex-1 [&_span]:pr-14!"
+                      className="[&_input]:border-0! flex-1 [&_span]:pr-14!"
                     />
                   )}
                   {index === 0 && (

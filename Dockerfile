@@ -1,5 +1,5 @@
 ### Build stage
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 
 # Copy package files
@@ -23,7 +23,7 @@ ENV NEXT_PUBLIC_BASE_PATH=${NEXT_PUBLIC_BASE_PATH}
 RUN npm run build
 
 ### Runtime stage
-FROM node:24-alpine AS runtime
+FROM node:26-alpine AS runtime
 WORKDIR /app
 
 # Set environment variables
@@ -46,6 +46,7 @@ COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build /app/public ./public
 COPY --from=build /app/next.config.ts ./
 COPY --from=build /app/messages ./messages
+COPY --from=build /app/src/i18n ./src/i18n
 # Hint and blog API routes read these markdown/MDX files from disk at runtime
 # via process.cwd()/src/app/{hints,blogs}, so the source content must ship in
 # the image.

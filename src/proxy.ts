@@ -19,7 +19,7 @@ function gatedRequestHeaders(request: NextRequest): Headers {
   return headers;
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
   const bypassParam = searchParams.get(BYPASS_QUERY_PARAM);
   const previewSecret = getPreviewSecret();

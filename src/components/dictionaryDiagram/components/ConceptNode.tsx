@@ -10,17 +10,23 @@ import {
   type NodeProps,
   NodeToolbar,
   Position,
-  useStore,
+  useEdges,
+  useNodes,
 } from '@xyflow/react';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { getConceptId, getConceptLabel } from '../model/concept';
+import {
+  getConceptId,
+  getConceptLabel,
+  getConceptOntologyName,
+} from '../model/concept';
 import type {
   ConceptFlowEdge,
   ConceptFlowNode,
   ConceptNodeData,
+  DiagramProperty,
 } from '../model/diagram';
 
 import { useDiagramDispatch } from './diagramDispatchContext';
@@ -30,14 +36,43 @@ import { usePendingChanges } from './pendingChangesContext';
 const StaleConceptLabel = () => {
   const t = useTranslations('DictionaryDiagram.Node');
   return (
-    <GovTooltip placement="top">
-      <GovTooltip.Content>
-        <span className="z-2000!">{t('RemovedDescription')}</span>
-      </GovTooltip.Content>
-      <GovTooltip.Trigger>
-        <span className="cursor-help">{t('RemovedSuffix')}</span>
-      </GovTooltip.Trigger>
-    </GovTooltip>
+    <>
+      {' - '}
+      <GovTooltip placement="top">
+        <GovTooltip.Content>
+          <span className="z-2000!">{t('RemovedDescription')}</span>
+        </GovTooltip.Content>
+        <GovTooltip.Trigger>
+          <span className="cursor-help">{t('RemovedSuffix')}</span>
+        </GovTooltip.Trigger>
+      </GovTooltip>
+    </>
+  );
+};
+
+const PropertyLabel = ({ property }: { property: DiagramProperty }) => {
+  const t = useTranslations('DictionaryDiagram.Node');
+  const label = getConceptLabel(property) ?? property.iri;
+  if (property.stale)
+    return (
+      <>
+        {label} - {t('RemovedSuffix')}
+      </>
+    );
+  if (!property.referenceOnly) return label;
+
+  const description = [
+    getConceptOntologyName(property),
+    property.unavailable ? t('PropertyUnavailable') : t('PropertyReference'),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  return (
+    <span title={description}>
+      <GovIcon name="link" size="xs" className="mr-1 align-middle" />
+      {label}
+      <span className="sr-only"> {description}</span>
+    </span>
   );
 };
 
@@ -86,7 +121,7 @@ export const ConceptNode = ({
                   : 'text-dark-blue-subtle dark:text-white',
               )}
             >
-              {getConceptLabel(concept)} -{' '}
+              {getConceptLabel(concept)}
               {concept.stale && <StaleConceptLabel />}
             </span>
             {data.readOnly && (
@@ -139,8 +174,7 @@ export const ConceptNode = ({
                         : 'text-card-description dark:text-gray-300',
                     )}
                   >
-                    {getConceptLabel(v)}
-                    {v.stale && t('RemovedSuffix')}
+                    <PropertyLabel property={v} />
                   </span>
                 </div>
               ))}
@@ -196,8 +230,8 @@ const ConceptNodeDetail = ({
   const detailRef = useRef<HTMLDivElement>(null);
   const [showAllProperties, setShowAllProperties] = useState(false);
   const [showAllRelations, setShowAllRelations] = useState(false);
-  const edges = useStore((state) => state.edges) as ConceptFlowEdge[];
-  const nodes = useStore((state) => state.nodes) as ConceptFlowNode[];
+  const edges = useEdges<ConceptFlowEdge>();
+  const nodes = useNodes<ConceptFlowNode>();
   const vztahy = useMemo(
     () =>
       edges.flatMap((edge) => {
@@ -327,8 +361,7 @@ const ConceptNodeDetail = ({
                         : 'text-card-description dark:text-gray-300',
                     )}
                   >
-                    {getConceptLabel(v)}
-                    {v.stale && t('RemovedSuffix')}
+                    <PropertyLabel property={v} />
                   </span>
                 </span>
                 {canEditDiagram && (

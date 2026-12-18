@@ -5,13 +5,13 @@ module.exports = {
       target: './src/api/generated.ts',
       client: 'react-query',
       mode: 'single',
-      prettier: true,
+      httpClient: 'axios',
+      formatter: 'prettier',
       override: {
         mutator: {
           path: './src/axios-instance.ts',
           name: 'axiosInstance',
         },
-        baseUrl: 'http://localhost:8081',
         formData: true,
       },
     },

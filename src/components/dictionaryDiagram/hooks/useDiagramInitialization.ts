@@ -1,6 +1,10 @@
 import { ActionDispatch, useState } from 'react';
 
-import { ConceptDetailModel, DiagramDto } from '@/api/generated';
+import {
+  ConceptDetailModel,
+  DiagramDto,
+  ResolveConceptsResponseResolved,
+} from '@/api/generated';
 
 import { HistoryAction } from './withHistory';
 
@@ -10,13 +14,13 @@ export function useDiagramInitialization(
     diagram,
     isReady,
     sourceKey,
-    foreignOntologyNames,
+    foreignConcepts,
   }: {
     concepts: ConceptDetailModel[];
     diagram: DiagramDto | undefined;
     isReady: boolean;
     sourceKey: string;
-    foreignOntologyNames: Record<string, string>;
+    foreignConcepts?: ResolveConceptsResponseResolved;
   },
   dispatch: ActionDispatch<[action: HistoryAction]>,
 ): boolean {
@@ -35,7 +39,7 @@ export function useDiagramInitialization(
       type: 'init',
       concepts,
       diagram: hasStoredLayout ? diagram : undefined,
-      foreignOntologyNames,
+      foreignConcepts,
     });
   }
 

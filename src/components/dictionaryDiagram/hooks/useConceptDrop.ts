@@ -32,6 +32,7 @@ const nodeIdFromElement = (element: Element | null): string | null =>
 export const useConceptDrop = (
   dispatch: Dispatch<DiagramAction>,
   concepts: Concept[],
+  canEditDiagram: boolean,
 ) => {
   const t = useTranslations('DictionaryDiagram.Canvas');
   const { getNode, screenToFlowPosition } = useReactFlow<
@@ -52,7 +53,7 @@ export const useConceptDrop = (
       target: Element | null,
     ) => {
       // Ignore pointer releases outside this React Flow instance.
-      if (!target?.closest('.react-flow')) return;
+      if (!canEditDiagram || !target?.closest('.react-flow')) return;
 
       const kind = getConceptKind(concept);
 
@@ -95,8 +96,13 @@ export const useConceptDrop = (
       // 2) Vlastnost → must land on a Třída node; reducer moves it there.
       if (kind === 'vlastnost') {
         const targetNodeId = nodeIdFromElement(target);
-        if (!targetNodeId) return; // not dropped on a node → ignore
+        if (!targetNodeId) {
+          toast.info(t('DropPropertyOnClass'), { position: 'bottom-right' });
+          return;
+        }
 
+        const propertyIri = getConceptIri(concept);
+        if (!propertyIri) return;
         if (getNode(targetNodeId)?.data.readOnly) {
           toast.info(t('ForeignPropertyNotAllowed'), {
             position: 'bottom-right',
@@ -104,12 +110,17 @@ export const useConceptDrop = (
           return;
         }
 
-        dispatch({ type: 'assignVlastnost', targetNodeId, vlastnost: concept });
+        dispatch({
+          type: 'assignVlastnost',
+          targetNodeId,
+          propertyIri,
+          allConcepts: concepts,
+        });
       }
 
       // 3) Vztah and anything else: not droppable yet.
     },
-    [concepts, dispatch, getNode, screenToFlowPosition, t],
+    [canEditDiagram, concepts, dispatch, getNode, screenToFlowPosition, t],
   );
 
   const onDrop = useCallback(
