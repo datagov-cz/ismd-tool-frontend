@@ -14,8 +14,12 @@ export type Concept = ConceptDetailModel & {
 export type ConceptKind = 'trida' | 'vlastnost' | 'vztah';
 
 export const getConceptKind = (concept: Concept): ConceptKind => {
-  if (concept.metadata?.conceptType === 'VZTAH') return 'vztah';
-  if (concept.metadata?.conceptType === 'VLASTNOST') return 'vlastnost';
+  const metadata = concept.metadata;
+  const type = metadata && 'type' in metadata ? metadata.type : undefined;
+  if (metadata?.conceptType === 'VLASTNOST' || type === 'PROPERTY')
+    return 'vlastnost';
+  if (metadata?.conceptType === 'VZTAH' || type === 'RELATIONSHIP')
+    return 'vztah';
   return 'trida';
 };
 

@@ -7,7 +7,7 @@ import { UseFormReturn } from 'react-hook-form';
 
 import {
   AltNameModelAltName,
-  CreateConceptBody,
+  type CreateConceptMutationVariables,
   useCreateConcept,
   useGetOntologyDetail,
 } from '@/api/generated';
@@ -29,7 +29,7 @@ export const normalizeFormData = (
     definition?: string[];
     description?: string[];
   },
-): CreateConceptBody => {
+): CreateConceptMutationVariables['data'] => {
   const toRecord = (
     arr?: { languageTag: string; name: string }[],
     originalTags?: string[],

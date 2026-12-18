@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import {
   GovButton,
   GovDropdown,
@@ -88,7 +87,6 @@ export const SearchTypesPopover = ({
   offsetClassName = 'right-0!',
 }: Props) => {
   const t = useTranslations('SearchTypes');
-  const [open, setOpen] = useState(false);
   const { user } = useCurrentUser();
 
   const isLoggedIn = !!user?.userId;
@@ -123,12 +121,11 @@ export const SearchTypesPopover = ({
     <GovDropdown
       id="search-type-dropdown"
       position="right"
-      onChange={() => setOpen((prev) => !prev)}
       type="base"
       color="neutral"
       size="s"
       className={clsx(
-        'absolute! top-1/2! -translate-y-1/2! z-100',
+        'group/search-type absolute! top-1/2! -translate-y-1/2! z-100',
         '[&>.gov-button]:no-underline [&>.gov-button]:font-normal [&>.gov-button_button:hover]:bg-transparent!',
         offsetClassName,
       )}
@@ -167,7 +164,7 @@ export const SearchTypesPopover = ({
           type="components"
           name="chevron-down"
           size="xs"
-          className={`transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+          className="transition-transform duration-150 group-data-[open=true]/search-type:rotate-180"
         />
       }
     >

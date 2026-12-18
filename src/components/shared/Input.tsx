@@ -8,7 +8,6 @@ import clsx from 'clsx';
 import {
   Controller,
   FieldValues,
-  get,
   Path,
   useFormContext,
   UseFormRegister,
@@ -39,19 +38,14 @@ export const Input = <T extends FieldValues>({
   required,
   layout = 'grid',
 }: Props<T>) => {
-  const {
-    control,
-    formState: { errors },
-  } = useFormContext<T>();
-
-  const error = get(errors, name);
+  const { control } = useFormContext<T>();
   const isActive = useActiveAnchor(anchor);
 
   return (
     <Controller
       control={control}
       name={name}
-      render={({ field }) => (
+      render={({ field, fieldState: { error } }) => (
         <div
           className={clsx(
             'w-full p-2.5 rounded-lg',

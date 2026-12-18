@@ -11,7 +11,6 @@ import clsx from 'clsx';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-import { useSearch } from '@/api/generated';
 import { useOutsideClick } from '@/hooks/useOutsideClick';
 import { useScreenSize } from '@/hooks/useScreenSize';
 import { MIN_SEARCH_QUERY_LENGTH } from '@/lib/constants';
@@ -56,15 +55,6 @@ export const SearchInput = ({ autoFocus, className, onClose }: Props) => {
 
   const ref = useOutsideClick(closeResults);
   const { type, source } = filterToApiParams(filters);
-
-  const { data, isLoading } = useSearch(
-    { limit: 5, q: debouncedQuery, type, source },
-    {
-      query: {
-        enabled: debouncedQuery.trim().length >= MIN_SEARCH_QUERY_LENGTH,
-      },
-    },
-  );
 
   useEffect(() => {
     setDebouncedQuery(query);
@@ -152,7 +142,6 @@ export const SearchInput = ({ autoFocus, className, onClose }: Props) => {
 
       {showResults && (
         <SearchResultsPopover
-          data={data?.data}
           query={query.trim()}
           type={type}
           source={source}
@@ -160,7 +149,7 @@ export const SearchInput = ({ autoFocus, className, onClose }: Props) => {
             closeResults();
             onClose?.();
           }}
-          loading={waitingForSearch || isLoading}
+          loading={waitingForSearch}
         />
       )}
     </div>

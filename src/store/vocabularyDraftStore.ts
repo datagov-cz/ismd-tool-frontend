@@ -151,7 +151,7 @@ export const useVocabularyDraftStore = create<
     }),
     {
       name: draftKeys.ontologyCreateAi,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => window.localStorage),
       skipHydration: true,
       partialize: ({
         legalAct,

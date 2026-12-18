@@ -8,6 +8,7 @@ import { toast } from 'react-toastify';
 
 import {
   resolveConceptReferences,
+  type ResolveConceptsResponseResolved,
   useGetDiagram,
   useGetOntologyDetail,
   useRenameDiagram,
@@ -28,7 +29,25 @@ import { useDiagramConcepts } from './hooks/useDiagramConcepts';
 import { useDiagramInitialization } from './hooks/useDiagramInitialization';
 import { withHistory } from './hooks/withHistory';
 import { getConceptId } from './model/concept';
-import { diagramReducer, initialDiagramState } from './model/diagram';
+import {
+  diagramReducer,
+  getDiagramReferenceIris,
+  initialDiagramState,
+} from './model/diagram';
+
+const resolveDiagramReferences = async (iris: string[]) => {
+  const resolved: ResolveConceptsResponseResolved = {};
+  // The reference endpoint accepts at most 1,000 IRIs per request.
+  for (let i = 0; i < iris.length; i += 1000) {
+    const response = await resolveConceptReferences({
+      iris: iris.slice(i, i + 1000),
+    });
+    if (!response.data?.resolved)
+      throw new Error('Missing diagram reference metadata');
+    Object.assign(resolved, response.data.resolved);
+  }
+  return resolved;
+};
 
 export const DictionaryDiagramWrapper = ({
   slug,
@@ -51,39 +70,25 @@ export const DictionaryDiagramWrapper = ({
     (isAdmin || (!!user?.userId && user.userId === ontologyOwnerId));
   const hydratedDiagram = diagram.data?.data;
   usePageTitle('Diagram', hydratedDiagram?.name || ontologyName);
-  const foreignConceptIris = useMemo(() => {
-    const iris = (hydratedDiagram?.nodes ?? []).flatMap((node) => {
-      if (!node.data?.readOnly) return [];
-
-      const iri = node.data.iri ?? node.id?.replace(/^iri:/, '');
-      return iri ? [iri] : [];
-    });
-
-    return Array.from(new Set(iris)).sort();
-  }, [hydratedDiagram?.nodes]);
+  const foreignConceptIris = useMemo(
+    () =>
+      hydratedDiagram && ontology.data?.data?.ontologyDetail
+        ? getDiagramReferenceIris(hydratedDiagram, concepts)
+        : [],
+    [hydratedDiagram, ontology.data, concepts],
+  );
   const foreignConceptMetadata = useQuery({
     queryKey: ['diagram-foreign-concepts', foreignConceptIris],
-    queryFn: () => resolveConceptReferences({ iris: foreignConceptIris }),
+    queryFn: () => resolveDiagramReferences(foreignConceptIris),
     enabled: foreignConceptIris.length > 0,
   });
-  const foreignOntologyNames = useMemo(() => {
-    const resolved = foreignConceptMetadata.data?.data?.resolved;
-
-    return Object.fromEntries(
-      foreignConceptIris.flatMap((iri) => {
-        const names = resolved?.[iri]?.ontologyName;
-        const name = names?.cs ?? (names ? Object.values(names)[0] : undefined);
-        return name ? [[iri, name]] : [];
-      }),
-    );
-  }, [foreignConceptIris, foreignConceptMetadata.data]);
   const hasDiagramPayload =
     diagram.data?.success !== false && hydratedDiagram !== undefined;
   const hasOntologyPayload =
     ontology.data?.success !== false &&
     ontology.data?.data?.ontologyDetail !== undefined;
   const isForeignConceptMetadataPending =
-    foreignConceptIris.length > 0 && foreignConceptMetadata.isPending;
+    foreignConceptIris.length > 0 && isQueryLoading(foreignConceptMetadata);
   const isInitialLoadPending =
     isQueryLoading(diagram) ||
     isQueryLoading(ontology) ||
@@ -100,14 +105,17 @@ export const DictionaryDiagramWrapper = ({
 
   // The canvas initializes once, so it must not start from a cached copy that a refetch is replacing: a
   // property created in the concept form would otherwise be missing until a hard reload.
-  const isRefreshing = diagram.isFetching || ontology.isFetching;
+  const isRefreshing =
+    diagram.isFetching ||
+    ontology.isFetching ||
+    foreignConceptMetadata.isFetching;
   const isInitialized = useDiagramInitialization(
     {
       concepts,
       diagram: hydratedDiagram,
       isReady: isReady && !isRefreshing,
       sourceKey: `${slug}:${id}`,
-      foreignOntologyNames,
+      foreignConcepts: foreignConceptMetadata.data,
     },
     dispatch,
   );
@@ -163,10 +171,7 @@ export const DictionaryDiagramWrapper = ({
   }, [edges, nodes]);
   const otherOntologyConceptsInDiagram = useMemo(() => {
     const localConceptIds = new Set(concepts.map(getConceptId));
-    const usedConcepts = nodes.flatMap((node) => [
-      node.data.concept,
-      ...node.data.vlastnosti,
-    ]);
+    const usedClasses = nodes.map((node) => node.data.concept);
     const usedRelationships = edges.flatMap((edge) =>
       edge.data?.vztahIri
         ? [
@@ -185,7 +190,7 @@ export const DictionaryDiagramWrapper = ({
 
     return Array.from(
       new Map(
-        [...usedConcepts, ...usedRelationships]
+        [...usedClasses, ...usedRelationships]
           .filter((concept) => !localConceptIds.has(getConceptId(concept)))
           .map((concept) => [getConceptId(concept), concept]),
       ).values(),
