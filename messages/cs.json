@@ -85,7 +85,7 @@
       "Link4": "Link"
     },
     "FooterCopySection": {
-      "Copyright": "2026 © Digitální a informační agentura • Informace jsou poskytovány v souladu se zákonem č. 106/1999 Sb., o svobodném přístupu k informacím.",
+      "Copyright": "Digitální a informační agentura • Informace jsou poskytovány v souladu se zákonem č. 106/1999 Sb., o svobodném přístupu k informacím.",
       "Version": "Verze 2.0.2105.9856",
       "DesignSystem": "Využit Design system 4.0"
     },
@@ -432,10 +432,10 @@
     "Expand": "Rozbalit",
     "SelectFragment": "Vybrat ustanovení",
     "AddAnother": "Přidat další ustanovení",
-    "EnterManually": "Zadat IRI zákona ručně",
-    "ManualPlaceholder": "Zadejte IRI zákona",
-    "SelectFromList": "Vyhledat IRI zákona",
-    "RemoveManualEntry": "Odebrat IRI zákona",
+    "EnterManually": "Zadat ELI zákona ručně",
+    "ManualPlaceholder": "Zadejte ELI zákona",
+    "SelectFromList": "Vyhledat ELI zákona",
+    "RemoveManualEntry": "Odebrat ELI zákona",
     "Version": "Znění",
     "CurrentVersion": "(aktuální)"
   },
@@ -563,7 +563,7 @@
       "NameRequired": "Název je povinný",
       "CSNameRequired": "Název (CS) je povinný",
       "DescriptionRequired": "Popis je povinný",
-      "LanguageTagRequired": "Jazykový tag je povinný"
+      "LanguageTagRequired": "Výběr jazyka je povinný"
     },
     "IriCheck": {
       "Idle": "Pro AI návrh nejprve vyplňte prostor názvů a název slovníku.",
@@ -663,9 +663,9 @@
         "ContentType": "Typ obsahu údajů",
         "AcquisitionMethod": "Způsob získání údajů",
         "SharingMethod": "Způsob sdílení údajů",
-        "IsPublic": "Je veřejný",
+        "IsPublic": "Údaj je veřejný",
         "PrivacyProvision": "Ustanovení dokládající neveřejnost údaje",
-        "IsInPPDF": "Je v PPDF"
+        "IsInPPDF": "Údaj je v PPDF"
       },
       "Options": {
         "Class": "Třída",
